@@ -21,20 +21,21 @@ Legend: **[YOU]** = only you can do it.
 ## Day 2 — Wed 16 Dec (today): repo, pricing data, terminal proof of concept
 - [x] `git init`, `.gitignore`, `.env.example`, local context file (gitignored).
 - [x] Stub all required root documents; BUILD_LOG Day 1 and Day 2.
-- [ ] `data/pricing.json` from **official pricing pages** (OpenAI, Anthropic, Google, Mistral, DeepSeek, Groq or Together): flagship, mid, smallest; input, output, cache read/write, batch; URL and date checked.
-- [ ] PRICING_SOURCES.md in the brief's exact format.
-- [ ] MODEL_TIERS.md first pass with sources.
-- [ ] `poc/`: Python terminal prototype of the flow and cost engine, with self-tests.
+- [x] `data/pricing.json` from **official pricing pages** (OpenAI, Anthropic, Google, Mistral, DeepSeek, Groq or Together): flagship, mid, smallest; input, output, cache read/write, batch; URL and date checked.
+- [x] PRICING_SOURCES.md in the brief's exact format.
+- [x] MODEL_TIERS.md first pass with sources.
+- [x] `poc/`: Python terminal prototype of the flow and cost engine, with self-tests.
 - [ ] **[YOU]** Send 10+ interview outreach messages. Book 4-5 calls for 17-19 Dec.
 - [ ] **[YOU]** Create accounts: GitHub, Vercel, Supabase or Neon, Resend, LLM API key (set a console spend limit).
 - [ ] **[YOU]** Get a domain and verify it in Resend.
-- [ ] **[YOU]** Find the Google Form link. Fill in BUILD_LOG hours.
+- [ ] **[YOU]** Find the Google Form link. Fill in BUILD_LOG hours and Day 1 notes, in your own words.
+- [ ] **[YOU]** Run the prototype, spot-check a few prices, add a free Gemini key to `.env` and try the intake.
 - [ ] Pick product name.
 
 ## Day 3 — Thu 17 Dec: web app skeleton + TypeScript engine
 - [ ] Public GitHub repo, push. **[YOU]** approve.
 - [ ] Scaffold Next.js + TypeScript (strict), Tailwind, Vitest, ESLint.
-- [ ] `.github/workflows/ci.yml`: lint, type-check, test on push to main.
+- [ ] `.github/workflows/ci.yml`: lint, type-check, test on push to main (Python version written; extend for TypeScript and check it runs green).
 - [ ] Deploy to Vercel.
 - [ ] MODEL_TIERS.md: benchmark or doc link for every placement, judgment calls noted.
 - [ ] Zod schema for workload lines; typed loader for `data/pricing.json`.

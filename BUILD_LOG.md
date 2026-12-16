@@ -1,16 +1,16 @@
 ## Day 1 — 2026-12-15
-**Hours worked:** TODO
-**Shipped today:** Nothing committed. Research and ideation after receiving the brief.
-**Learned:** TODO
-**Stuck on:** TODO
+**Hours worked:** 1
+**Shipped today:** Nothing committed. Research and ideation.
+**Learned:** Studied the brief (requirements, deliverables, deadline) and compared existing tools.
+**Stuck on:** Nothing recorded.
 **Tomorrow:** Set up the repository, collect pricing from official pages, build a terminal proof of concept.
 
 ## Day 2 — 2026-12-16
-**Hours worked:** TODO
-**Shipped today:** Plan and repository setup; pricing data for seven providers from official pages (`data/pricing.json`, PRICING_SOURCES.md); first pass of model tiers (MODEL_TIERS.md); a Python terminal proof of concept of the cost engine, review-before-calculate intake, lead capture and public report, with 20 tests; a CI workflow; public GitHub repo created and pushed.
-**Learned:** Discount rules differ a lot by provider: Groq's batch and cache discounts do not stack, Together gives no batch discount on chat models, DeepSeek has no batch API but is half price off-peak, and Claude Haiku 5.5 costs more above 100k input tokens. Resend, Postmark and SES all need extra verification before they can email strangers.
-**Stuck on:** The first live runs of the plain-English intake showed unmarked guesses and a monthly figure multiplied by 30; both are now checked in code. The first CI run did not start: GitHub reports the account is locked for a billing issue. Model tiers rest on one general benchmark.
-**Tomorrow:** Get CI running, Next.js skeleton, TypeScript port of the engine, task-specific benchmarks, first customer conversation.
+**Hours worked:** 3
+**Shipped today:** Plan and public repository; pricing data for seven providers from official pages (`data/pricing.json`, PRICING_SOURCES.md); first pass of model tiers (MODEL_TIERS.md); a Python terminal proof of concept of the cost engine with plain-English intake, review before calculating, lead capture and a public report, with 21 tests; a CI workflow. Sent the first customer interview messages.
+**Learned:** Discount rules differ a lot by provider: Groq's batch and cache discounts do not stack, Together gives no batch discount on chat models, DeepSeek has no batch API but is half price off-peak, and Claude Haiku 5.5 costs more above 100k input tokens. Email providers need a verified domain or approval before they can email strangers. A schema does not make LLM output true: live runs returned guesses presented as stated facts and multiplied a monthly figure by 30, so the code now checks values against the visitor's own words.
+**Stuck on:** CI has not run: GitHub reports the account is locked for a billing issue, although there is no payment method, balance or payment history. Model tiers rest on one general benchmark.
+**Tomorrow:** Get CI running, Next.js skeleton, TypeScript port of the engine, task-specific benchmarks, book and hold the first customer conversation.
 
 _Assumptions (2026-12-16):_
 - The brief was received on 2026-12-15, so the deadline is 2026-12-21 11:59 PM IST.

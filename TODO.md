@@ -25,14 +25,20 @@ Legend: **[YOU]** = only you can do it.
 - [x] PRICING_SOURCES.md in the brief's exact format.
 - [x] MODEL_TIERS.md first pass with sources.
 - [x] `poc/`: Python terminal prototype of the flow and cost engine, with self-tests.
-- [ ] **[YOU]** Send 10+ interview outreach messages. Book 4-5 calls for 17-19 Dec.
-- [ ] **[YOU]** Create accounts: GitHub, Vercel, Supabase or Neon, Resend, LLM API key (set a console spend limit).
-- [ ] **[YOU]** Get a domain and verify it in Resend.
-- [ ] **[YOU]** Find the Google Form link. Fill in BUILD_LOG hours and Day 1 notes, in your own words.
-- [ ] **[YOU]** Run the prototype, spot-check a few prices, add a free Gemini key to `.env` and try the intake.
-- [ ] Pick product name.
+- [x] **[YOU]** First interview messages sent. Bookings carried to Day 3.
+- [x] **[YOU]** BUILD_LOG hours and Day 1 notes.
+- [x] **[YOU]** Prototype run; Gemini key added; plain-English intake tried live.
 
 ## Day 3 — Thu 17 Dec: web app skeleton + TypeScript engine
+Carried over from Day 2:
+- [ ] **[YOU]** Reach 10+ interview messages; book 4-5 calls for 17-19 Dec.
+- [ ] **[YOU]** Submit the GitHub billing-lock ticket.
+- [ ] **[YOU]** Create Vercel, database (Supabase or Neon) and Resend accounts.
+- [ ] **[YOU]** Get a domain and verify it in Resend.
+- [ ] **[YOU]** Find the Google Form link; pick a product name.
+- [ ] **[YOU]** Spot-check a few prices against the official pages.
+- [ ] Decide: ask whether caching/batch are already in use; make "good enough" relative to the current model.
+
 - [x] Public GitHub repo, push (done 16 Dec).
 - [ ] **[YOU]** Clear the GitHub account billing lock, then re-run CI. It blocks all Actions runs.
 - [ ] Scaffold Next.js + TypeScript (strict), Tailwind, Vitest, ESLint.

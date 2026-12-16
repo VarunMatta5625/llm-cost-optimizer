@@ -380,8 +380,8 @@ Create one line per distinct job. For each line give:
 - inferred: names of every field above that the description did not state outright
 
 Rules:
-- Convert daily figures to monthly (x30). Never multiply a figure already given per month.
-  "40k" means 40000.
+- Multiply by 30 only when they say per day, per night or daily. Any other count is already
+  per month, including the count for a nightly job. "40k" means 40000.
 - If only a model family is named ("GPT-4-class", "Claude", "Gemini"), use gpt-6.2-sol,
   claude-sonnet-5-5 or gemini-4-hydrogen for that family.
 - If a value is not stated, estimate a typical one and list the field in "inferred".
@@ -422,19 +422,26 @@ class Draft:
 
 # Fields the code can check against the visitor's own words.
 CHECKABLE = frozenset(FIELDS) - {"task"}
+SCALE = {"k": 1e3, "thousand": 1e3, "m": 1e6, "million": 1e6, "": 1}
+NUMBER = r"(\d+(?:\.\d+)?)\s*(k|m|thousand|million)?(?![\w%])"
+PER_MONTH = r"[^.\d]{0,30}?(?:(?:a|per|each) month|monthly|/\s?month)"
+# "nightly job" says when it runs, not that the count is per night.
+PER_DAY = r"\b(?:a|per|each|every) (?:day|night)\b|\bdaily\b"
+
+
+def numbers_in(text: str, followed_by: str = "") -> set[float]:
+    return {float(m[0]) * SCALE[m[1]] for m in re.findall(NUMBER + followed_by, text)}
 
 
 def stated_fields(description: str, line: Line, catalog: Catalog) -> set[str]:
     """Which values literally appear in the description. The rest were inferred."""
     text = description.lower().replace(",", "")
-    scale = {"k": 1e3, "thousand": 1e3, "m": 1e6, "million": 1e6, "": 1}
-    numbers = {float(n) * scale[s] for n, s in
-               re.findall(r"(\d+(?:\.\d+)?)\s*(k|m|thousand|million)?(?![\w%])", text)}
+    numbers = numbers_in(text)
     percents = {float(n) / 100 for n in re.findall(r"(\d+(?:\.\d+)?)\s*%", text)}
-    daily = re.search(r"\b(a day|per day|daily|each day)\b", text)
 
     stated = set()
-    if line.requests in numbers or (daily and line.requests / 30 in numbers):
+    daily = re.search(PER_DAY, text)
+    if line.requests in numbers_in(text, PER_MONTH) or (daily and line.requests / 30 in numbers):
         stated.add("requests")
     stated |= {f for f in ("input_tokens", "output_tokens") if getattr(line, f) in numbers}
     stated |= {f for f in ("repeat_share", "delay_share") if getattr(line, f) in percents}
@@ -446,16 +453,11 @@ def stated_fields(description: str, line: Line, catalog: Catalog) -> set[str]:
 
 
 def undo_false_daily(description: str, line: Line) -> Line:
-    """Seen live: "40k a month" came back multiplied by 30."""
-    monthly = re.findall(
-        r"(\d+(?:\.\d+)?)\s*(k|m|thousand|million)?(?![\w%])[^.\d]{0,30}?"
-        r"(?:(?:a|per|each) month|monthly|/\s?month)",
-        description.lower().replace(",", ""))
-    scale = {"k": 1e3, "thousand": 1e3, "m": 1e6, "million": 1e6, "": 1}
-    for number, suffix in monthly:
-        value = float(number) * scale[suffix]
-        if line.requests == value * 30:
-            return replace(line, requests=int(value))
+    """A count is monthly unless the visitor says per day or per night."""
+    text = description.lower().replace(",", "")
+    monthly = numbers_in(text, PER_MONTH if re.search(PER_DAY, text) else "")
+    if line.requests / 30 in monthly:
+        return replace(line, requests=line.requests // 30)
     return line
 
 

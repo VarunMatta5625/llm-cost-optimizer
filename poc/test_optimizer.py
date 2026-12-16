@@ -100,7 +100,7 @@ class Intake(unittest.TestCase):
                               transport=lambda *_: answer(payload))
 
     def test_valid_output_is_parsed_and_inferred_fields_marked(self):
-        text = ("GPT-6.3 Astra, 40k requests, 4000 input and 400 output tokens, "
+        text = ("GPT-6.3 Astra, 40k requests a month, 4000 input and 400 output tokens, "
                 "good enough, 75% repeated, 0% can wait")
         drafts = self.run_intake(json.dumps(self.good), text=text)
         self.assertEqual({"input_tokens"}, drafts[0].inferred)
@@ -119,6 +119,16 @@ class Intake(unittest.TestCase):
         text = "about 40k chats a month"
         draft = self.run_intake(json.dumps({"lines": [claimed]}), text=text)[0]
         self.assertEqual(40_000, draft.line.requests)
+
+    def test_count_without_a_period_is_monthly_and_marked(self):
+        claimed = dict(opt.DEMO[1], requests=6_000_000, inferred=[])
+        for text, expected in (("a nightly job that tags 200k tickets", 200_000),
+                               ("a job that tags 200k tickets per night", 6_000_000)):
+            draft = self.run_intake(json.dumps({"lines": [claimed]}), text=text)[0]
+            self.assertEqual(expected, draft.line.requests, text)
+        draft = self.run_intake(json.dumps({"lines": [dict(claimed, requests=200_000)]}),
+                                text="a nightly job that tags 200k tickets")[0]
+        self.assertIn("requests", draft.inferred)
 
     def test_invalid_output_is_rejected(self):
         line = self.good["lines"][0]

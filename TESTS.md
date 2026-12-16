@@ -31,6 +31,7 @@ All tests are in `poc/test_optimizer.py`.
 | `test_valid_output_is_parsed_and_inferred_fields_marked` | Good JSON, inferred fields |
 | `test_guessed_values_are_marked_even_if_the_model_claims_otherwise` | Code, not the model, decides what counts as stated |
 | `test_monthly_figure_is_not_multiplied_again` | A monthly number multiplied by 30 is corrected |
+| `test_count_without_a_period_is_monthly_and_marked` | Only "per day/night" or "daily" is multiplied by 30 |
 | `test_invalid_output_is_rejected` | Non-JSON, wrong shape, unknown model, wrong types, out of range |
 | `test_timeout_and_disabled_fall_back` | Timeout and AI switched off |
 | `test_long_input_is_refused` | Maximum input length |

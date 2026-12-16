@@ -24,8 +24,8 @@ Create one line per distinct job. For each line give:
 - inferred: names of every field above that the description did not state outright
 
 Rules:
-- Convert daily figures to monthly (x30). Never multiply a figure already given per month.
-  "40k" means 40000.
+- Multiply by 30 only when they say per day, per night or daily. Any other count is already
+  per month, including the count for a nightly job. "40k" means 40000.
 - If only a model family is named ("GPT-4-class", "Claude", "Gemini"), use gpt-6.2-sol,
   claude-sonnet-5-5 or gemini-4-hydrogen for that family.
 - If a value is not stated, estimate a typical one and list the field in "inferred".
@@ -148,5 +148,6 @@ model. Fixes: code now undoes a x30 on a figure written as monthly, and the prom
 model each bare family name means. An earlier call in the same session failed with a timeout or
 service error and the form fallback handled it.
 
-Still ambiguous: "a nightly job that tags 200k tickets" can mean 200k a night or 200k in all.
-The review step is where the visitor settles it.
+Decision on the ambiguity: "a nightly job that tags 200k tickets" could mean 200k a night or
+200k in all. It is read as 200k a month unless the visitor says per day or per night, so spend and
+savings are not overstated. The figure is marked as inferred for the visitor to check.

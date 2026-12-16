@@ -1,0 +1,49 @@
+{
+  "checked": "2026-12-16",
+  "benchmark": "Artificial Analysis Intelligence Index (highest listed reasoning effort)",
+  "leaderboard_url": "https://artificialanalysis.ai/leaderboards/models",
+  "scores": {
+    "claude-fable-5-2": 65,
+    "gpt-6.3-astra": 64,
+    "gemini-4-neon": 62,
+    "gemini-4-carbon": 60,
+    "claude-opus-5-5": 59,
+    "gpt-6.2-sol": 57,
+    "claude-sonnet-5-5": 55,
+    "gemini-4-hydrogen": 54,
+    "gpt-6.1-terra": 51,
+    "deepseek-flash": 41,
+    "claude-haiku-5-5": 37,
+    "glm-5.3": 32,
+    "minimax-m3.1-flash": 29,
+    "gpt-6-luna": 28,
+    "mistral-large-4": 26,
+    "deepseek-v4-pro": 23,
+    "gemini-3.5-flash-lite": 12,
+    "mistral-small-4": 4,
+    "openai/gpt-oss-120b": 4,
+    "ministral-3-3b": null,
+    "qwen3.5-9b": null,
+    "openai/gpt-oss-20b": null,
+    "gemini-3.1-flash-lite": null
+  },
+  "score_urls": {
+    "glm-5.3": "https://artificialanalysis.ai/models/glm-5-3"
+  },
+  "min_score": {
+    "chat":           {"frontier": 50, "good": 35, "cheapest": 10},
+    "classification": {"frontier": 50, "good": 25, "cheapest": 0},
+    "summarisation":  {"frontier": 50, "good": 25, "cheapest": 10},
+    "code":           {"frontier": 55, "good": 40, "cheapest": 25},
+    "rag":            {"frontier": 50, "good": 30, "cheapest": 20},
+    "agentic":        {"frontier": 55, "good": 45, "cheapest": 35}
+  },
+  "easy_share": {
+    "chat": 0.6,
+    "classification": 0.8,
+    "summarisation": 0.5,
+    "code": 0.3,
+    "rag": 0.5,
+    "agentic": 0.2
+  }
+}

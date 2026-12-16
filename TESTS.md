@@ -21,6 +21,7 @@ All tests are in `poc/test_optimizer.py`.
 | `test_levers_are_not_double_counted` | Levers sum to total savings; caching is measured on the recommended model |
 | `test_committed_discount_applies_to_what_is_left` | 20% is applied last |
 | `test_frontier_requirement_is_respected` | "Must stay frontier" is never downgraded |
+| `test_reason_admits_current_model_is_below_the_bar` | The explanation does not claim a weak model meets the bar |
 | `test_already_cheapest_setup_reports_no_savings` | Honest zero |
 
 ## LLM output and abuse limits

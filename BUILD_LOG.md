@@ -7,7 +7,7 @@
 
 ## Day 2 — 2026-12-16
 **Hours worked:** TODO
-**Shipped today:** Plan and repository setup; pricing data for seven providers from official pages (`data/pricing.json`, PRICING_SOURCES.md); first pass of model tiers (MODEL_TIERS.md); a Python terminal proof of concept of the cost engine, review-before-calculate intake, lead capture and public report, with 17 tests; a CI workflow (not yet run on GitHub).
+**Shipped today:** Plan and repository setup; pricing data for seven providers from official pages (`data/pricing.json`, PRICING_SOURCES.md); first pass of model tiers (MODEL_TIERS.md); a Python terminal proof of concept of the cost engine, review-before-calculate intake, lead capture and public report, with 18 tests; a CI workflow (not yet run on GitHub).
 **Learned:** Discount rules differ a lot by provider: Groq's batch and cache discounts do not stack, Together gives no batch discount on chat models, DeepSeek has no batch API but is half price off-peak, and Claude Haiku 5.5 costs more above 100k input tokens. Resend, Postmark and SES all need extra verification before they can email strangers.
 **Stuck on:** The plain-English intake has only been tested with stubbed responses (no API key yet). Model tiers rest on one general benchmark.
 **Tomorrow:** GitHub repo and first CI run, Next.js skeleton, TypeScript port of the engine, task-specific benchmarks, first customer conversation.
@@ -16,6 +16,7 @@ _Assumptions (2026-12-16):_
 - The brief was received on 2026-12-15, so the deadline is 2026-12-21 11:59 PM IST.
 - Today's spend is priced at list price, with no caching or batch already in use (the form does not ask).
 - Cache hit rate 90%, and no caching below about one request every 5 minutes.
-- DeepSeek is priced at peak rates so savings are not overstated.
+- DeepSeek is priced at peak rates, which overstates current spend for teams already on it.
+- Where a provider states no minimum cacheable prefix (DeepSeek, Together, Groq), 1,024 tokens is assumed.
 - Providers without a clear mid tier (DeepSeek, Groq) list only the models they sell.
 - The proof of concept is in Python to check the maths quickly; the product will be TypeScript.

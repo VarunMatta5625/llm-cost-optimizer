@@ -302,7 +302,7 @@
         "note": "No batch API. Off-peak hours are half price, so delayable traffic is scheduled off-peak."
       },
       "notes": [
-        "Peak rates are used so savings are not overstated.",
+        "Peak rates are used. This is cautious when DeepSeek is the suggested model, but overstates current spend (and so savings) for a team already on DeepSeek, since most hours are off-peak.",
         "Only two models are sold: there is no separate mid tier."
       ],
       "models": [

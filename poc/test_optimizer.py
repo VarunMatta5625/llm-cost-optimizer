@@ -69,6 +69,11 @@ class CostEngine(unittest.TestCase):
             self.assertGreaterEqual(CATALOG.models[model_id].score, 50)
         self.assertIsNone(opt.routing_plan(BASE, CATALOG))
 
+    def test_reason_admits_current_model_is_below_the_bar(self):
+        result = opt.analyse_line(replace(BASE, model="claude-haiku-5-5"), CATALOG)
+        self.assertEqual("keep", result.plan.kind)
+        self.assertIn("below the frontier bar", result.reason)
+
     def test_already_cheapest_setup_reports_no_savings(self):
         line = replace(BASE, model="ministral-3-3b", task="classification",
                        quality="cheapest", input_tokens=200, output_tokens=10)

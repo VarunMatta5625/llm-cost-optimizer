@@ -265,6 +265,10 @@ def analyse_line(line: Line, catalog: Catalog) -> LineResult:
 
 def explain(line: Line, plan: Plan, catalog: Catalog) -> str:
     needed = catalog.min_score[line.task][line.quality]
+    if plan.kind == "keep" and not meets(catalog.models[line.model], line.task,
+                                         line.quality, catalog):
+        return (f"Stay on {catalog.models[line.model].name}: it is below the {line.quality} "
+                f"bar for {line.task}, but every model that meets the bar costs more.")
     if plan.kind == "keep":
         return (f"Stay on {catalog.models[line.model].name}: no model that meets the "
                 f"{line.quality} bar for {line.task} is cheaper after discounts.")
@@ -753,7 +757,7 @@ def write_docs(root: Path = ROOT) -> None:
             out.append(f"- {m['name']}: input ${m['input']} / output ${m['output']} per 1M "
                        f"tokens — {url} — checked {checked}")
             if m["cache"]:
-                out.append(f"- Prompt caching ({m['name']}): write ${m['cache']['write']} / "
+                out.append(f"- Prompt caching: write ${m['cache']['write']} / "
                            f"read ${m['cache']['read']} per 1M tokens — {p['cache_url']} — "
                            f"checked {checked}")
             if "long_context" in m:

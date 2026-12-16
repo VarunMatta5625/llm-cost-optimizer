@@ -21,7 +21,7 @@ import time
 import urllib.request
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -44,7 +44,7 @@ LOW_SAVINGS = 50.0
 # Abuse limits
 MAX_INTAKE_CHARS = 2_000
 MAX_INTAKE_OUTPUT_TOKENS = 2_048
-INTAKE_TIMEOUT_SECONDS = 20
+INTAKE_TIMEOUT_SECONDS = 30
 HARD_DAILY_CAP_USD = 5.0
 CALLS_PER_MINUTE = 5
 CALLS_PER_DAY = 30
@@ -380,11 +380,16 @@ Create one line per distinct job. For each line give:
 - inferred: names of every field above that the description did not state outright
 
 Rules:
-- Convert daily figures to monthly (x30). "40k" means 40000.
+- Convert daily figures to monthly (x30). Never multiply a figure already given per month.
+  "40k" means 40000.
+- If only a model family is named ("GPT-4-class", "Claude", "Gemini"), use gpt-6.2-sol,
+  claude-sonnet-5-5 or gemini-4-hydrogen for that family.
 - If a value is not stated, estimate a typical one and list the field in "inferred".
 - A nightly or scheduled job has delay_share 1. A live chat has delay_share 0.
 - A "long system prompt" means input_tokens around 3000 and repeat_share around 0.7.
-- If quality is not mentioned, use good.
+- If quality is not mentioned, use good. Never choose frontier unless they ask for it.
+- A model family such as "GPT-4-class" does not state a model: pick one and mark it.
+- Values you took from these rules are estimates, so list them in "inferred".
 - If the text does not describe an LLM workload, return an empty list.
 
 <description>
@@ -415,7 +420,46 @@ class Draft:
     inferred: frozenset[str]
 
 
-def parse_intake(payload: str, catalog: Catalog) -> list[Draft]:
+# Fields the code can check against the visitor's own words.
+CHECKABLE = frozenset(FIELDS) - {"task"}
+
+
+def stated_fields(description: str, line: Line, catalog: Catalog) -> set[str]:
+    """Which values literally appear in the description. The rest were inferred."""
+    text = description.lower().replace(",", "")
+    scale = {"k": 1e3, "thousand": 1e3, "m": 1e6, "million": 1e6, "": 1}
+    numbers = {float(n) * scale[s] for n, s in
+               re.findall(r"(\d+(?:\.\d+)?)\s*(k|m|thousand|million)?(?![\w%])", text)}
+    percents = {float(n) / 100 for n in re.findall(r"(\d+(?:\.\d+)?)\s*%", text)}
+    daily = re.search(r"\b(a day|per day|daily|each day)\b", text)
+
+    stated = set()
+    if line.requests in numbers or (daily and line.requests / 30 in numbers):
+        stated.add("requests")
+    stated |= {f for f in ("input_tokens", "output_tokens") if getattr(line, f) in numbers}
+    stated |= {f for f in ("repeat_share", "delay_share") if getattr(line, f) in percents}
+    if catalog.models[line.model].name.split(" (")[0].lower() in text:
+        stated.add("model")
+    if re.search(r"frontier|good enough|cheapest", text):
+        stated.add("quality")
+    return stated
+
+
+def undo_false_daily(description: str, line: Line) -> Line:
+    """Seen live: "40k a month" came back multiplied by 30."""
+    monthly = re.findall(
+        r"(\d+(?:\.\d+)?)\s*(k|m|thousand|million)?(?![\w%])[^.\d]{0,30}?"
+        r"(?:(?:a|per|each) month|monthly|/\s?month)",
+        description.lower().replace(",", ""))
+    scale = {"k": 1e3, "thousand": 1e3, "m": 1e6, "million": 1e6, "": 1}
+    for number, suffix in monthly:
+        value = float(number) * scale[suffix]
+        if line.requests == value * 30:
+            return replace(line, requests=int(value))
+    return line
+
+
+def parse_intake(payload: str, catalog: Catalog, description: str) -> list[Draft]:
     """Reject anything that is not exactly the expected shape."""
     try:
         data = json.loads(payload)
@@ -431,7 +475,12 @@ def parse_intake(payload: str, catalog: Catalog) -> list[Draft]:
         inferred = raw.get("inferred")
         if not isinstance(inferred, list) or not all(isinstance(f, str) for f in inferred):
             raise ValueError("'inferred' must be a list of field names")
-        drafts.append(Draft(line, frozenset(inferred) & frozenset(FIELDS)))
+        line = undo_false_daily(description, line)
+        stated = stated_fields(description, line, catalog)
+        if "quality" not in stated:
+            line = replace(line, quality="good")  # our default, not the model's choice
+        unverified = CHECKABLE - stated
+        drafts.append(Draft(line, (frozenset(inferred) & frozenset(FIELDS)) | unverified))
     return drafts
 
 
@@ -490,9 +539,11 @@ def run_intake(description: str, catalog: Catalog, env: dict[str, str],
             out = used.get("candidatesTokenCount", 0) + used.get("thoughtsTokenCount", 0)
             settle(usage_path, worst,
                    (used["promptTokenCount"] * model.input + out * model.output) / 1e6)
-        return parse_intake(payload, catalog)
+        return parse_intake(payload, catalog, description)
     except (OSError, KeyError, IndexError, TypeError, AttributeError) as error:
-        raise IntakeError("The AI service failed or timed out.") from error
+        code = getattr(error, "code", None)
+        detail = f"HTTP {code}" if code else type(error).__name__
+        raise IntakeError(f"The AI service failed or timed out ({detail}).") from error
     except ValueError as error:
         raise IntakeError(f"The AI answer was not usable ({error}).") from error
 

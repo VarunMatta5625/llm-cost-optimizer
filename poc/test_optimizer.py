@@ -100,8 +100,25 @@ class Intake(unittest.TestCase):
                               transport=lambda *_: answer(payload))
 
     def test_valid_output_is_parsed_and_inferred_fields_marked(self):
-        drafts = self.run_intake(json.dumps(self.good))
+        text = ("GPT-6.3 Astra, 40k requests, 4000 input and 400 output tokens, "
+                "good enough, 75% repeated, 0% can wait")
+        drafts = self.run_intake(json.dumps(self.good), text=text)
         self.assertEqual({"input_tokens"}, drafts[0].inferred)
+
+    def test_guessed_values_are_marked_even_if_the_model_claims_otherwise(self):
+        # Seen live: the model picked a model and "frontier" and marked neither.
+        claimed = dict(opt.DEMO[0], quality="frontier", inferred=[])
+        text = "We run a support bot on GPT-4-class models, about 40k chats a month."
+        draft = self.run_intake(json.dumps({"lines": [claimed]}), text=text)[0]
+        self.assertEqual("good", draft.line.quality)
+        self.assertLessEqual({"model", "quality", "input_tokens", "repeat_share"}, draft.inferred)
+        self.assertNotIn("requests", draft.inferred)
+
+    def test_monthly_figure_is_not_multiplied_again(self):
+        claimed = dict(opt.DEMO[0], requests=1_200_000, inferred=[])
+        text = "about 40k chats a month"
+        draft = self.run_intake(json.dumps({"lines": [claimed]}), text=text)[0]
+        self.assertEqual(40_000, draft.line.requests)
 
     def test_invalid_output_is_rejected(self):
         line = self.good["lines"][0]

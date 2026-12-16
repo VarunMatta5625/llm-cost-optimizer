@@ -33,7 +33,8 @@ Legend: **[YOU]** = only you can do it.
 - [ ] Pick product name.
 
 ## Day 3 — Thu 17 Dec: web app skeleton + TypeScript engine
-- [ ] Public GitHub repo, push. **[YOU]** approve.
+- [x] Public GitHub repo, push (done 16 Dec).
+- [ ] **[YOU]** Clear the GitHub account billing lock, then re-run CI. It blocks all Actions runs.
 - [ ] Scaffold Next.js + TypeScript (strict), Tailwind, Vitest, ESLint.
 - [ ] `.github/workflows/ci.yml`: lint, type-check, test on push to main (Python version written; extend for TypeScript and check it runs green).
 - [ ] Deploy to Vercel.

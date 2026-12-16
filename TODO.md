@@ -32,7 +32,7 @@ Legend: **[YOU]** = only you can do it.
 ## Day 3 — Thu 17 Dec: web app skeleton + TypeScript engine
 Carried over from Day 2:
 - [ ] **[YOU]** Reach 10+ interview messages; book 4-5 calls for 17-19 Dec.
-- [ ] **[YOU]** Submit the GitHub billing-lock ticket.
+- [x] GitHub billing lock cleared; CI green on 16 Dec.
 - [ ] **[YOU]** Create Vercel, database (Supabase or Neon) and Resend accounts.
 - [ ] **[YOU]** Get a domain and verify it in Resend.
 - [ ] **[YOU]** Find the Google Form link; pick a product name.
@@ -42,7 +42,7 @@ Carried over from Day 2:
 - [x] Public GitHub repo, push (done 16 Dec).
 - [ ] **[YOU]** Clear the GitHub account billing lock, then re-run CI. It blocks all Actions runs.
 - [ ] Scaffold Next.js + TypeScript (strict), Tailwind, Vitest, ESLint.
-- [ ] `.github/workflows/ci.yml`: lint, type-check, test on push to main (Python version written; extend for TypeScript and check it runs green).
+- [ ] `.github/workflows/ci.yml`: lint, type-check, test on push to main (Python version runs green; extend for TypeScript).
 - [ ] Deploy to Vercel.
 - [ ] MODEL_TIERS.md: benchmark or doc link for every placement, judgment calls noted.
 - [ ] Zod schema for workload lines; typed loader for `data/pricing.json`.

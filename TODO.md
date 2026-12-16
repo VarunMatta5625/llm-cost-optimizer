@@ -1,0 +1,126 @@
+# TODO — Meterline LLM Cost Optimizer (Round 1)
+
+**Window:** Day 1 = Tue 15 Dec (brief received) to Day 6 = Sun 20 Dec. Deadline: Mon 21 Dec 2026, 11:59 PM IST.
+
+Legend: **[YOU]** = only you can do it.
+
+## Hard rules (missing any one means rejection or filtering)
+- [ ] Commit on at least 5 distinct days; we target all 6. Never backdate.
+- [ ] Conventional Commits, meaningful messages. No "wip" or "update".
+- [ ] All required files at repo root with exact names (checklist at bottom).
+- [ ] 3 **real** customer conversations. Never invented.
+- [ ] Live URL reachable, public repo, latest commit shows green CI.
+- [ ] No secrets in repo or client bundle.
+- [ ] Every price and tier placement has a source link.
+- [ ] Build incrementally; understand every line (interview includes code walkthrough).
+- [ ] Commit before midnight IST, so commit dates match that day's BUILD_LOG entry.
+
+## Day 1 — Tue 15 Dec: research and ideation (done)
+- [x] Receive brief. Research and ideation. No commits.
+
+## Day 2 — Wed 16 Dec (today): repo, pricing data, terminal proof of concept
+- [ ] `git init`, `.gitignore`, `.env.example`, local context file (gitignored).
+- [ ] Stub all required root documents; BUILD_LOG Day 1 and Day 2.
+- [ ] `data/pricing.json` from **official pricing pages** (OpenAI, Anthropic, Google, Mistral, DeepSeek, Groq or Together): flagship, mid, smallest; input, output, cache read/write, batch; URL and date checked.
+- [ ] PRICING_SOURCES.md in the brief's exact format.
+- [ ] MODEL_TIERS.md first pass with sources.
+- [ ] `poc/`: Python terminal prototype of the flow and cost engine, with self-tests.
+- [ ] **[YOU]** Send 10+ interview outreach messages. Book 4-5 calls for 17-19 Dec.
+- [ ] **[YOU]** Create accounts: GitHub, Vercel, Supabase or Neon, Resend, LLM API key (set a console spend limit).
+- [ ] **[YOU]** Get a domain and verify it in Resend.
+- [ ] **[YOU]** Find the Google Form link. Fill in BUILD_LOG hours.
+- [ ] Pick product name.
+
+## Day 3 — Thu 17 Dec: web app skeleton + TypeScript engine
+- [ ] Public GitHub repo, push. **[YOU]** approve.
+- [ ] Scaffold Next.js + TypeScript (strict), Tailwind, Vitest, ESLint.
+- [ ] `.github/workflows/ci.yml`: lint, type-check, test on push to main.
+- [ ] Deploy to Vercel.
+- [ ] MODEL_TIERS.md: benchmark or doc link for every placement, judgment calls noted.
+- [ ] Zod schema for workload lines; typed loader for `data/pricing.json`.
+- [ ] Port engine as pure functions. Lever order:
+  1. Model change: downgrade **or** routing, whichever saves more (never stack).
+  2. Caching on the chosen model (including write cost).
+  3. Batch on the delayable share (per-provider stacking rules).
+  4. Committed capacity: flat 20% off, labelled assumption, shown separately.
+- [ ] Routing split decided and documented.
+- [ ] Quality requirement respected; top 3 options with price, tier, trade-off, reason.
+- [ ] Tests (5+ on engine), incl. **no double-counting** and already-optimal = zero savings.
+- [ ] **[YOU]** Interview 1; notes same day.
+
+## Day 4 — Fri 18 Dec: form + AI intake
+- [ ] Multi-line form with all seven fields; persists across reload.
+- [ ] Accessible labels, keyboard use, visible errors.
+- [ ] DB schema for rate limits and daily LLM spend (before the intake route).
+- [ ] Intake route: structured output, Zod validation, timeout.
+- [ ] Review-and-edit before calculation; inferred values marked.
+- [ ] Fallback to manual form with clear message; env flag turns AI off.
+- [ ] Max input length, per-IP rate limit, **$5/day hard cap** reserved atomically before each call. AI stays off on the deployed URL until these work.
+- [ ] Tests (2+ on LLM output validation).
+- [ ] PROMPTS.md; save broken inputs for RETRO Q3.
+- [ ] **[YOU]** Interview 2.
+
+## Day 5 — Sat 19 Dec: results, storage, leads, sharing
+- [ ] Results page: current, optimised, annual savings; per-line breakdown; top 3; lever chart with text alternative.
+- [ ] Over $1,000/month: Meterline call offer. Under $50/month: honest message + price-drop signup.
+- [ ] "How we calculated this" section.
+- [ ] Tables: reports and leads (separate). Email asked **after** results.
+- [ ] Lead endpoint: validation, field max lengths, rate limit.
+- [ ] Transactional email with report link.
+- [ ] Public URL (unguessable ID), no email or company; dynamic OG image; Twitter tags; growth-loop CTA.
+- [ ] **[YOU]** Interview 3. Commit any change each conversation caused the same day.
+- [ ] End-to-end check on deployed URL.
+
+## Day 6 — Sun 20 Dec: polish, documents, verification
+- [ ] Visual polish, mobile; Lighthouse mobile 85 / 90 / 90.
+- [ ] CUSTOMER_CONVERSATIONS.md (3 × 150-300 words, 3+ quotes each).
+- [ ] LANDING_COPY.md, GTM.md (300-700), UNIT_ECONOMICS.md (300-700), METRICS.md (200-500).
+- [ ] ARCHITECTURE.md incl. diagram, abuse protection, cap behaviour, 10k reports/day.
+- [ ] README.md with screenshots, demo video link, 5 decisions. **[YOU]** record video.
+- [ ] TESTS.md. RETRO.md (5 × 150-400 words) **[YOU]** from real notes.
+- [ ] Fresh clone check; manual failure-path tests; secret scan; spot-check 5 prices; `wc -w *.md`.
+- [ ] BUILD_LOG Day 6; CI green.
+
+## Mon 21 Dec: deadline 11:59 PM IST (buffer)
+- [ ] No new features. **[YOU]** Submit Google Form by 2 PM.
+
+## Required files
+- [ ] README.md
+- [ ] ARCHITECTURE.md
+- [ ] BUILD_LOG.md
+- [ ] RETRO.md
+- [ ] TESTS.md
+- [ ] .github/workflows/ci.yml
+- [ ] PRICING_SOURCES.md
+- [ ] MODEL_TIERS.md
+- [ ] PROMPTS.md
+- [ ] GTM.md
+- [ ] UNIT_ECONOMICS.md
+- [ ] CUSTOMER_CONVERSATIONS.md
+- [ ] LANDING_COPY.md
+- [ ] METRICS.md
+
+## BUILD_LOG entry format (exact)
+```
+## Day 1 — 2026-12-15
+**Hours worked:** X
+**Shipped today:** ...
+**Learned:** ...
+**Stuck on:** ...
+**Tomorrow:** ...
+```
+Write each entry the same day. Day off: hours 0 plus one-line reason.
+
+## Cut order if behind
+Skip all bonus features (only consider a launch post if everything else is done). Then cut visual extras. Never cut: the six MVP features, tests, CI, docs, conversations.
+
+## Interview outreach + script
+Message: "I'm building a free tool that estimates how much teams could save on LLM API bills. Could I get 12 minutes to hear how you pick models and track spend? No pitch."
+
+1. What do you use LLMs for, and roughly what do you spend a month?
+2. How did you choose your current model? When did you last revisit it?
+3. Do you use prompt caching or batch? Why or why not?
+4. Do you know your request volume and token sizes? Where would you look?
+5. Has the bill ever surprised you? What did you do?
+6. What would a tool need to show before you trusted a cheaper-model suggestion?
+7. Would you share a savings report? Would you give your email?

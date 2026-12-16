@@ -1,0 +1,24 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  poc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install ruff==0.17.7 mypy==2.5.0
+      - name: Lint
+        run: ruff check poc
+      - name: Type-check
+        run: mypy --strict poc/optimizer.py
+      - name: Test
+        run: python -m unittest discover -s poc -v

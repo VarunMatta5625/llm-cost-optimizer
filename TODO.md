@@ -19,8 +19,8 @@ Legend: **[YOU]** = only you can do it.
 - [x] Receive brief. Research and ideation. No commits.
 
 ## Day 2 — Wed 16 Dec (today): repo, pricing data, terminal proof of concept
-- [ ] `git init`, `.gitignore`, `.env.example`, local context file (gitignored).
-- [ ] Stub all required root documents; BUILD_LOG Day 1 and Day 2.
+- [x] `git init`, `.gitignore`, `.env.example`, local context file (gitignored).
+- [x] Stub all required root documents; BUILD_LOG Day 1 and Day 2.
 - [ ] `data/pricing.json` from **official pricing pages** (OpenAI, Anthropic, Google, Mistral, DeepSeek, Groq or Together): flagship, mid, smallest; input, output, cache read/write, batch; URL and date checked.
 - [ ] PRICING_SOURCES.md in the brief's exact format.
 - [ ] MODEL_TIERS.md first pass with sources.

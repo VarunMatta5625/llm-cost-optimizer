@@ -1,0 +1,21 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# local context for AI tools
+CLAUDE.md
+
+# the company's assignment brief is not ours to publish
+*.pdf
+
+# build and caches
+node_modules/
+.next/
+__pycache__/
+.venv/
+*.pyc
+.DS_Store
+
+# proof-of-concept local data
+poc/.data/

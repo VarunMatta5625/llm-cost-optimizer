@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { QUALITIES, TASKS, type Catalog, type Quality, type Task } from "./engine/catalog";
 import { lineSchema, type Line } from "./engine/line";
+import type { IntakeLine } from "./intake/parse";
 
 /** Fields the visitor can type into. Values are kept as text until they are validated. */
 export const FIELD_KEYS = [
@@ -208,3 +209,19 @@ export function draftMeta(d: Draft, catalog: Catalog): string {
 }
 
 export const lineName = (d: Draft, i: number): string => d.name.trim() || `Workload line ${i + 1}`;
+
+/** Turn checked intake output into editable drafts, with the guessed values marked. */
+export function draftsFromIntake(lines: IntakeLine[], catalog: Catalog): Draft[] {
+  return lines.map(({ line, inferred }) => ({
+    ...newDraft(),
+    model: modelLabel(catalog, line.model),
+    requests: String(line.requests),
+    inputTokens: String(line.inputTokens),
+    outputTokens: String(line.outputTokens),
+    repeatPct: String(Math.round(line.repeatShare * 100)),
+    waitPct: String(Math.round(line.delayShare * 100)),
+    task: line.task,
+    quality: line.quality,
+    inferred,
+  }));
+}

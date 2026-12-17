@@ -1,6 +1,11 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { catalog } from "@/lib/engine/catalog";
+import type { IntakeLine } from "@/lib/intake/parse";
+import { draftsFromIntake } from "@/lib/workload";
+import { saveDrafts } from "@/lib/workload-store";
 import { DescribeForm } from "./describe-form";
 import { DotMark } from "./dot-mark";
 import { MAX_INTAKE_CHARS } from "@/lib/limits";
@@ -10,7 +15,30 @@ export function DescribeCard({ aiEnabled }: { aiEnabled: boolean }) {
   const [text, setText] = useState("");
   const over = text.length > MAX_INTAKE_CHARS;
   const empty = text.trim().length === 0;
-  const blocked = !aiEnabled || empty || over;
+  const [busy, setBusy] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
+  const router = useRouter();
+  const blocked = !aiEnabled || empty || over || busy;
+
+  async function estimate() {
+    setBusy(true);
+    setFailure(null);
+    try {
+      const response = await fetch("/api/intake", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ description: text }),
+      });
+      const body: { lines?: IntakeLine[]; error?: string } = await response.json().catch(() => ({}));
+      if (!response.ok || !body.lines) throw new Error(body.error ?? "AI intake failed.");
+      saveDrafts(draftsFromIntake(body.lines, catalog));
+      router.push("/review");
+    } catch (error) {
+      // Any failure, including a dropped connection, leaves the form available.
+      setFailure(error instanceof Error && error.message ? error.message : "AI intake failed.");
+      setBusy(false);
+    }
+  }
 
   return (
     <section
@@ -75,9 +103,10 @@ export function DescribeCard({ aiEnabled }: { aiEnabled: boolean }) {
           <button
             type="button"
             disabled={blocked}
+            onClick={estimate}
             className="inline-flex min-h-11 items-center rounded-xl bg-pri px-[18px] font-medium text-pri-fg disabled:cursor-not-allowed disabled:bg-panel-2 disabled:text-faint"
           >
-            Estimate savings
+            {busy ? "Reading your description…" : "Estimate savings"}
           </button>
         </div>
 
@@ -93,6 +122,21 @@ export function DescribeCard({ aiEnabled }: { aiEnabled: boolean }) {
                 The form gives the same result. Your numbers are priced by the same code either
                 way.
               </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setMode("form")}
+              className="inline-flex min-h-11 items-center rounded-[10px] bg-pri px-4 text-sm font-medium text-pri-fg"
+            >
+              Use the form
+            </button>
+          </div>
+        )}
+        {failure && (
+          <div role="alert" className="flex flex-wrap items-center gap-4 rounded-[14px] border border-line bg-bad-bg px-4 py-3.5">
+            <div className="min-w-0 flex-1 basis-80">
+              <div className="font-semibold">We couldn’t read that.</div>
+              <div className="text-sm text-muted">{failure} Nothing was calculated.</div>
             </div>
             <button
               type="button"

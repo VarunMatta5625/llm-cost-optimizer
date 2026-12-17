@@ -25,7 +25,7 @@ const faq = (checked: string) =>
   ] as const;
 
 export default function Home() {
-  const aiEnabled = process.env.AI_INTAKE === "on";
+  const aiEnabled = process.env.AI_INTAKE_ENABLED === "true";
   const checked = formatChecked(catalog.checked);
 
   return (

@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { DescribeForm } from "./describe-form";
 import { DotMark } from "./dot-mark";
 import { MAX_INTAKE_CHARS } from "@/lib/limits";
 
 export function DescribeCard({ aiEnabled }: { aiEnabled: boolean }) {
+  const [mode, setMode] = useState<"describe" | "form">("describe");
   const [text, setText] = useState("");
   const over = text.length > MAX_INTAKE_CHARS;
   const empty = text.trim().length === 0;
@@ -15,7 +17,37 @@ export function DescribeCard({ aiEnabled }: { aiEnabled: boolean }) {
       aria-label="Describe your workload"
       className="flex flex-col gap-4 rounded-[20px] border border-line bg-panel p-5"
     >
-      <div className="flex flex-col gap-3">
+      <div
+        role="tablist"
+        aria-label="Input method"
+        className="flex gap-1 self-start rounded-xl bg-panel-2 p-1"
+      >
+        {(
+          [
+            ["describe", "Describe in English"],
+            ["form", "Fill in a form"],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={mode === id}
+            onClick={() => setMode(id)}
+            className={`min-h-10 rounded-[9px] px-3.5 text-sm ${
+              mode === id
+                ? "bg-panel font-medium shadow-[0_0_0_1px_var(--line)]"
+                : "text-muted"
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {mode === "form" && <DescribeForm />}
+
+      <div className={`flex-col gap-3 ${mode === "describe" ? "flex" : "hidden"}`}>
         <label htmlFor="desc" className="text-[13px] text-muted">
           One sentence per job is enough. Rough numbers are fine; anything we guess is marked
           “inferred” for you to check.
@@ -62,6 +94,13 @@ export function DescribeCard({ aiEnabled }: { aiEnabled: boolean }) {
                 way.
               </div>
             </div>
+            <button
+              type="button"
+              onClick={() => setMode("form")}
+              className="inline-flex min-h-11 items-center rounded-[10px] bg-pri px-4 text-sm font-medium text-pri-fg"
+            >
+              Use the form
+            </button>
           </div>
         )}
         {over && (

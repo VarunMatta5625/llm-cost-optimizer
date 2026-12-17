@@ -89,3 +89,18 @@ details[open] .chev {
     animation: none !important;
   }
 }
+
+@keyframes wave {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+.wave {
+  animation: wave 1s ease-in-out infinite;
+}

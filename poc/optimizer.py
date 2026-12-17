@@ -200,8 +200,8 @@ def build_plan(
 
 
 def meets(model: Model, task: str, quality: str, catalog: Catalog) -> bool:
-    needed = catalog.min_score[task][quality]
-    return needed == 0 if model.score is None else model.score >= needed
+    """An unscored model meets no bar, so it is never recommended, routed to or listed."""
+    return model.score is not None and model.score >= catalog.min_score[task][quality]
 
 
 def options(line: Line, catalog: Catalog) -> list[Plan]:
@@ -265,6 +265,9 @@ def analyse_line(line: Line, catalog: Catalog) -> LineResult:
 
 def explain(line: Line, plan: Plan, catalog: Catalog) -> str:
     needed = catalog.min_score[line.task][line.quality]
+    if plan.kind == "keep" and catalog.models[line.model].score is None:
+        return (f"Stay on {catalog.models[line.model].name}: it has no benchmark score, so no "
+                f"cheaper model can be shown to match it.")
     if plan.kind == "keep" and not meets(catalog.models[line.model], line.task,
                                          line.quality, catalog):
         return (f"Stay on {catalog.models[line.model].name}: it is below the {line.quality} "
@@ -858,8 +861,8 @@ def write_docs(root: Path = ROOT) -> None:
             "benchmarks still need to be added for code, agentic and RAG.",
             "- Scores are at the highest listed reasoning effort. Running at lower effort will "
             "score lower and use fewer output tokens.",
-            "- Models with no published score only qualify where the bar is 0 (cheapest "
-            "classification).",
+            "- Models with no published score meet no bar, so they are never recommended, "
+            "routed to or listed as options.",
             "- The easy-request shares used for routing are assumptions, not measurements."]
     (root / "MODEL_TIERS.md").write_text("\n".join(out) + "\n")
 

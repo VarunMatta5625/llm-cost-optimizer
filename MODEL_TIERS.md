@@ -58,10 +58,10 @@ Minimum score: frontier 50, good 25, cheapest 0. Easy share for routing: 80%.
 | Gemini 3.5 Flash-Lite | 12 | cheapest | [Artificial Analysis](https://artificialanalysis.ai/leaderboards/models) |
 | Mistral Small 4 | 4 | cheapest | [Artificial Analysis](https://artificialanalysis.ai/leaderboards/models) |
 | GPT-OSS 120B (open weight) | 4 | cheapest | [Artificial Analysis](https://artificialanalysis.ai/leaderboards/models) |
-| Gemini 3.1 Flash-Lite | unscored | cheapest | [Artificial Analysis](https://artificialanalysis.ai/leaderboards/models) |
-| Ministral 3 (3B) | unscored | cheapest | [Artificial Analysis](https://artificialanalysis.ai/leaderboards/models) |
-| Qwen3.5 9B | unscored | cheapest | [Artificial Analysis](https://artificialanalysis.ai/leaderboards/models) |
-| GPT-OSS 20B (open weight) | unscored | cheapest | [Artificial Analysis](https://artificialanalysis.ai/leaderboards/models) |
+| Gemini 3.1 Flash-Lite | unscored | none | [Artificial Analysis](https://artificialanalysis.ai/leaderboards/models) |
+| Ministral 3 (3B) | unscored | none | [Artificial Analysis](https://artificialanalysis.ai/leaderboards/models) |
+| Qwen3.5 9B | unscored | none | [Artificial Analysis](https://artificialanalysis.ai/leaderboards/models) |
+| GPT-OSS 20B (open weight) | unscored | none | [Artificial Analysis](https://artificialanalysis.ai/leaderboards/models) |
 
 ## summarisation
 
@@ -188,5 +188,5 @@ Minimum score: frontier 55, good 45, cheapest 35. Easy share for routing: 20%.
 - The score bars for each task are my own choice; the benchmark does not set them. Code and agentic work get higher bars because errors compound.
 - One general index is used for all six tasks in this first pass. Task-specific benchmarks still need to be added for code, agentic and RAG.
 - Scores are at the highest listed reasoning effort. Running at lower effort will score lower and use fewer output tokens.
-- Models with no published score only qualify where the bar is 0 (cheapest classification).
+- Models with no published score meet no bar, so they are never recommended, routed to or listed as options.
 - The easy-request shares used for routing are assumptions, not measurements.

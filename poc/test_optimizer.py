@@ -81,6 +81,25 @@ class CostEngine(unittest.TestCase):
         self.assertEqual("keep", result.plan.kind)
         self.assertEqual(0, result.savings)
 
+    def test_unscored_models_are_never_recommended_routed_to_or_listed(self):
+        unscored = {m.id for m in CATALOG.models.values() if m.score is None}
+        self.assertTrue(unscored)
+        for task in opt.TASKS:
+            for quality in opt.QUALITIES:
+                line = replace(BASE, model="claude-opus-5-5", task=task, quality=quality,
+                               requests=200_000, input_tokens=800, output_tokens=50)
+                result = opt.analyse_line(line, CATALOG)
+                shown = {i for p in [result.plan, *result.top] for i, _ in p.parts}
+                self.assertFalse(shown & unscored, (task, quality))
+                routed = opt.routing_plan(line, CATALOG)
+                if routed:
+                    self.assertFalse({i for i, _ in routed.parts} & unscored)
+
+    def test_reason_for_unscored_current_model_says_it_has_no_score(self):
+        line = replace(BASE, model="ministral-3-3b", task="classification",
+                       quality="cheapest", input_tokens=200, output_tokens=10)
+        self.assertIn("no benchmark score", opt.analyse_line(line, CATALOG).reason)
+
 
 def answer(payload):
     return {"candidates": [{"content": {"parts": [{"text": payload}]}}]}

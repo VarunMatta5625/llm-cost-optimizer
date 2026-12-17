@@ -43,35 +43,35 @@ Carried over from Day 2:
 - [x] Public GitHub repo, push (done 16 Dec).
 - [x] Scaffold Next.js + TypeScript (strict), Tailwind, Vitest, ESLint.
 - [x] `.github/workflows/ci.yml`: lint, type-check, test on push to main (Python version runs green; extend for TypeScript).
-- [ ] Deploy to Vercel.
-- [ ] MODEL_TIERS.md: benchmark or doc link for every placement, judgment calls noted.
+- [x] Deploy to Vercel.
+- [x] MODEL_TIERS.md: benchmark or doc link for every placement, judgment calls noted.
 - [x] Zod schema for workload lines; typed loader for `data/pricing.json`.
 - [x] Port engine as pure functions. Lever order:
   1. Model change: downgrade **or** routing, whichever saves more (never stack).
   2. Caching on the chosen model (including write cost).
   3. Batch on the delayable share (per-provider stacking rules).
   4. Committed capacity: flat 20% off, labelled assumption, shown separately.
-- [ ] Routing split decided and documented.
+- [x] Routing split decided and documented.
 - [x] Quality requirement respected; top 3 options with price, tier, trade-off, reason.
 - [x] Tests (5+ on engine), incl. **no double-counting** and already-optimal = zero savings.
 - [ ] **[YOU]** Interview 1; notes same day.
 
 ## Day 4 — Fri 18 Dec: form + AI intake
-- [ ] Multi-line form with all seven fields; persists across reload.
+- [x] Multi-line form with all seven fields; persists across reload.
 - [ ] Accessible labels, keyboard use, visible errors.
-- [ ] DB schema for rate limits and daily LLM spend (before the intake route).
-- [ ] Intake route: structured output, Zod validation, timeout.
-- [ ] Review-and-edit before calculation; inferred values marked.
-- [ ] Fallback to manual form with clear message; env flag turns AI off.
-- [ ] Max input length, per-IP rate limit, **$5/day hard cap** reserved atomically before each call. AI stays off on the deployed URL until these work.
-- [ ] Tests (2+ on LLM output validation).
-- [ ] PROMPTS.md; save broken inputs for RETRO Q3.
+- [x] DB schema for rate limits and daily LLM spend (before the intake route).
+- [x] Intake route: structured output, Zod validation, timeout.
+- [x] Review-and-edit before calculation; inferred values marked.
+- [x] Fallback to manual form with clear message; env flag turns AI off.
+- [x] Max input length, per-IP rate limit, **$5/day hard cap** reserved atomically before each call (built and tested). AI stays off on the deployed URL until tested there.
+- [x] Tests (2+ on LLM output validation).
+- [x] PROMPTS.md; save broken inputs for RETRO Q3.
 - [ ] **[YOU]** Interview 2.
 
 ## Day 5 — Sat 19 Dec: results, storage, leads, sharing
-- [ ] Results page: current, optimised, annual savings; per-line breakdown; top 3; lever chart with text alternative.
+- [x] Results page: current, optimised, annual savings; per-line breakdown; top 3; lever chart with text alternative.
 - [ ] Over $1,000/month: Meterline call offer. Under $50/month: honest message + price-drop signup.
-- [ ] "How we calculated this" section.
+- [x] "How we calculated this" section.
 - [ ] Tables: reports and leads (separate). Email asked **after** results.
 - [ ] Lead endpoint: validation, field max lengths, rate limit.
 - [ ] Transactional email with report link.

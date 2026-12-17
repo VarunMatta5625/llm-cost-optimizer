@@ -855,15 +855,30 @@ def write_docs(root: Path = ROOT) -> None:
             score = "unscored" if m.score is None else str(m.score)
             out.append(f"| {m.name} | {score} | {met} | [Artificial Analysis]({url}) |")
     out += ["", "## Judgment calls", "",
-            "- The score bars for each task are my own choice; the benchmark does not set them. "
-            "Code and agentic work get higher bars because errors compound.",
-            "- One general index is used for all six tasks in this first pass. Task-specific "
-            "benchmarks still need to be added for code, agentic and RAG.",
-            "- Scores are at the highest listed reasoning effort. Running at lower effort will "
-            "score lower and use fewer output tokens.",
+            "- The benchmark scores models; it does not say how good is good enough. Every bar "
+            "below is my own choice, and the shared 'frontier' bar is 50 so that GPT-6.1 Terra "
+            "(51) and above count as frontier. Code and agentic work use 55 because errors "
+            "compound across steps; that keeps GPT-6.1 Terra (51) and Gemini 4 Hydrogen (54) "
+            "out and lets Claude Sonnet 5.5 (55) in.",
+            "- 'Good enough' bars are lower and differ by task: chat 35, classification 25, "
+            "summarisation 25, RAG 30, code 40, agentic 45. They are set so that short, "
+            "structured jobs (labels, summaries) accept a small model while open-ended and "
+            "multi-step jobs do not. They have not been tested against real workloads.",
+            "- One general index is used for all six tasks in this first pass, so a model can "
+            "rank well overall and still be weak at one task. Task-specific benchmarks for code, "
+            "agentic and RAG are not added yet. Test before switching.",
+            "- Each score is the leaderboard row's own value, and rows carry a variant label "
+            "(for example Max, Xhigh, High, Reasoning). Variants differ between models, so two "
+            "scores are not always at the same effort. DeepSeek V4 Pro and V4.1 Flash are "
+            "dated builds (0813 and 1214) on the leaderboard.",
             "- Models with no published score meet no bar, so they are never recommended, "
-            "routed to or listed as options.",
-            "- The easy-request shares used for routing are assumptions, not measurements."]
+            "routed to or listed as options. Ministral 3 (3B), Qwen3.5 9B and GPT-OSS 20B show "
+            "no Intelligence Index value on the leaderboard; a row for Gemini 3.1 Flash-Lite "
+            "could not be confirmed, so its Source is the leaderboard itself.",
+            "- The easy-request shares used for routing are assumptions, not measurements.",
+            f"- Each Source link opens that model's own page on Artificial Analysis. Their "
+            f"titles were checked on {tiers['links_checked']}; the scores were taken from the "
+            f"leaderboard on {tiers['checked']}."]
     (root / "MODEL_TIERS.md").write_text("\n".join(out) + "\n")
 
 

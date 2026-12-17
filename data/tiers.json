@@ -1,5 +1,6 @@
 {
   "checked": "2026-12-16",
+  "links_checked": "2026-12-17",
   "benchmark": "Artificial Analysis Intelligence Index (highest listed reasoning effort)",
   "leaderboard_url": "https://artificialanalysis.ai/leaderboards/models",
   "scores": {
@@ -28,7 +29,28 @@
     "gemini-3.1-flash-lite": null
   },
   "score_urls": {
-    "glm-5.3": "https://artificialanalysis.ai/models/glm-5-3"
+    "claude-fable-5-2": "https://artificialanalysis.ai/models/claude-fable-5-2",
+    "claude-haiku-5-5": "https://artificialanalysis.ai/models/claude-haiku-5-5",
+    "claude-opus-5-5": "https://artificialanalysis.ai/models/claude-opus-5-5",
+    "claude-sonnet-5-5": "https://artificialanalysis.ai/models/claude-sonnet-5-5",
+    "deepseek-flash": "https://artificialanalysis.ai/models/deepseek-v4-1-flash",
+    "deepseek-v4-pro": "https://artificialanalysis.ai/models/deepseek-v4-pro",
+    "gemini-3.5-flash-lite": "https://artificialanalysis.ai/models/gemini-3-5-flash-lite",
+    "gemini-4-carbon": "https://artificialanalysis.ai/models/gemini-4-carbon",
+    "gemini-4-hydrogen": "https://artificialanalysis.ai/models/gemini-4-hydrogen",
+    "gemini-4-neon": "https://artificialanalysis.ai/models/gemini-4-neon",
+    "glm-5.3": "https://artificialanalysis.ai/models/glm-5-3",
+    "gpt-6-luna": "https://artificialanalysis.ai/models/gpt-6-luna",
+    "gpt-6.1-terra": "https://artificialanalysis.ai/models/gpt-6-1-terra",
+    "gpt-6.2-sol": "https://artificialanalysis.ai/models/gpt-6-2-sol",
+    "gpt-6.3-astra": "https://artificialanalysis.ai/models/gpt-6-3-astra",
+    "minimax-m3.1-flash": "https://artificialanalysis.ai/models/minimax-m3-1-flash",
+    "ministral-3-3b": "https://artificialanalysis.ai/models/ministral-3-3b",
+    "mistral-large-4": "https://artificialanalysis.ai/models/mistral-large-4",
+    "mistral-small-4": "https://artificialanalysis.ai/models/mistral-small-4",
+    "openai/gpt-oss-120b": "https://artificialanalysis.ai/models/gpt-oss-120b",
+    "openai/gpt-oss-20b": "https://artificialanalysis.ai/models/gpt-oss-20b",
+    "qwen3.5-9b": "https://artificialanalysis.ai/models/qwen3-5-9b"
   },
   "min_score": {
     "chat":           {"frontier": 50, "good": 35, "cheapest": 10},

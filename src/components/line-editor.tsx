@@ -37,10 +37,20 @@ const HINTS: Partial<Record<FieldKey, string>> = {
 
 export function InferredBadge() {
   return (
-    <span className="rounded-[5px] bg-warn/10 px-1.5 text-[11px] font-semibold tracking-wide text-warn">
+    <span className="pop rounded-[5px] bg-warn/10 px-1.5 text-[11px] font-semibold tracking-wide text-warn">
       INFERRED
     </span>
   );
+}
+
+/**
+ * While AI intake fills a line in, the editor shows only what has been "typed" so far.
+ * The real values are already saved; this only controls what is displayed.
+ */
+export interface Fill {
+  values: Partial<Record<FieldKey, string>>;
+  /** Fields (and task / quality) whose last word has appeared. */
+  done: ReadonlySet<InferrableKey | "task">;
 }
 
 interface Props {
@@ -51,10 +61,12 @@ interface Props {
   onChange: (patch: Partial<Draft>) => void;
   showTicks?: boolean;
   showName?: boolean;
+  fill?: Fill;
 }
 
-export function LineEditor({ draft, idPrefix, errors = {}, onChange, showTicks, showName }: Props) {
-  const isInferred = (k: InferrableKey) => draft.inferred.includes(k);
+export function LineEditor({ draft, idPrefix, errors = {}, onChange, showTicks, showName, fill }: Props) {
+  const isInferred = (k: InferrableKey) => draft.inferred.includes(k) && (!fill || fill.done.has(k));
+  const taskOn = (t: string) => draft.task === t && (!fill || fill.done.has("task"));
   /** Editing a field means the visitor has looked at it, so it is no longer a guess. */
   const edit = (key: FieldKey, value: string) =>
     onChange({ [key]: value, inferred: draft.inferred.filter((k) => k !== key) });
@@ -98,7 +110,8 @@ export function LineEditor({ draft, idPrefix, errors = {}, onChange, showTicks, 
               >
                 <input
                   id={id}
-                  value={draft[f.key]}
+                  value={fill ? (fill.values[f.key] ?? "") : draft[f.key]}
+                  readOnly={!!fill}
                   onChange={(e) => edit(f.key, e.target.value)}
                   placeholder={f.placeholder}
                   list={f.key === "model" ? `${idPrefix}-models` : undefined}
@@ -144,10 +157,10 @@ export function LineEditor({ draft, idPrefix, errors = {}, onChange, showTicks, 
             <button
               key={t}
               type="button"
-              aria-pressed={draft.task === t}
+              aria-pressed={taskOn(t)}
               onClick={() => onChange({ task: t })}
-              className={`min-h-11 rounded-[10px] border px-3.5 text-sm md:min-h-9 md:rounded-[9px] md:px-3 md:text-[13px] ${
-                draft.task === t ? "border-pri bg-pri text-pri-fg" : "border-line"
+              className={`min-h-11 rounded-[10px] border px-3.5 text-sm transition-colors md:min-h-9 md:rounded-[9px] md:px-3 md:text-[13px] ${
+                taskOn(t) ? "border-pri bg-pri text-pri-fg" : "border-line"
               }`}
             >
               {TASK_LABEL[t]}
@@ -163,7 +176,7 @@ export function LineEditor({ draft, idPrefix, errors = {}, onChange, showTicks, 
         </legend>
         <div className="grid gap-2 sm:grid-cols-3">
           {QUALITY_OPTIONS.map((q) => {
-            const on = draft.quality === q.id;
+            const on = draft.quality === q.id && (!fill || fill.done.has("quality"));
             return (
               <button
                 key={q.id}

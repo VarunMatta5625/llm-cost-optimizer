@@ -1,12 +1,12 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { catalog } from "@/lib/engine/catalog";
 import type { IntakeLine } from "@/lib/intake/parse";
+import { loadGsap, prefersReducedMotion } from "@/lib/motion";
 import { draftsFromIntake } from "@/lib/workload";
 import { saveDrafts } from "@/lib/workload-store";
-import { DescribeForm } from "./describe-form";
+import { DescribeForm, type Filling } from "./describe-form";
 import { DotMark } from "./dot-mark";
 import { MAX_INTAKE_CHARS } from "@/lib/limits";
 
@@ -16,13 +16,32 @@ export function DescribeCard({ aiEnabled }: { aiEnabled: boolean }) {
   const over = text.length > MAX_INTAKE_CHARS;
   const empty = text.trim().length === 0;
   const [busy, setBusy] = useState(false);
+  const [reading, setReading] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
-  const router = useRouter();
+  const [filling, setFilling] = useState<Filling | null>(null);
+  // Bumped when an estimate starts, so the form panel slides in even if it was already open.
+  const [slideRun, setSlideRun] = useState(0);
+  const formPanel = useRef<HTMLDivElement>(null);
   const blocked = !aiEnabled || empty || over || busy;
+
+  useEffect(() => {
+    if (slideRun === 0 || prefersReducedMotion()) return;
+    let tween: { kill: () => void } | undefined;
+    loadGsap().then((gsap) => {
+      if (formPanel.current) {
+        tween = gsap.fromTo(formPanel.current, { x: 56, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.5, ease: "power3.out", clearProps: "transform,opacity,visibility" });
+      }
+    });
+    return () => tween?.kill();
+  }, [slideRun]);
 
   async function estimate() {
     setBusy(true);
     setFailure(null);
+    // Go straight to the form: it shows a placeholder while the model reads, then fills in.
+    setMode("form");
+    setReading(true);
+    setSlideRun((n) => n + 1);
     try {
       const response = await fetch("/api/intake", {
         method: "POST",
@@ -31,11 +50,17 @@ export function DescribeCard({ aiEnabled }: { aiEnabled: boolean }) {
       });
       const body: { lines?: IntakeLine[]; error?: string } = await response.json().catch(() => ({}));
       if (!response.ok || !body.lines) throw new Error(body.error ?? "AI intake failed.");
-      saveDrafts(draftsFromIntake(body.lines, catalog));
-      router.push("/review");
+      const drafts = draftsFromIntake(body.lines, catalog);
+      // The real values are saved now; the fill below only animates what is displayed.
+      saveDrafts(drafts);
+      setReading(false);
+      if (!prefersReducedMotion()) setFilling({ run: Date.now(), drafts });
     } catch (error) {
-      // Any failure, including a dropped connection, leaves the form available.
+      // Any failure, including a dropped connection, brings the visitor back with the form on offer.
       setFailure(error instanceof Error && error.message ? error.message : "AI intake failed.");
+      setReading(false);
+      setMode("describe");
+    } finally {
       setBusy(false);
     }
   }
@@ -73,7 +98,11 @@ export function DescribeCard({ aiEnabled }: { aiEnabled: boolean }) {
         ))}
       </div>
 
-      {mode === "form" && <DescribeForm />}
+      {mode === "form" && (
+        <div ref={formPanel}>
+          <DescribeForm reading={reading} filling={filling} onFilled={() => setFilling(null)} />
+        </div>
+      )}
 
       <div className={`flex-col gap-3 ${mode === "describe" ? "flex" : "hidden"}`}>
         <label htmlFor="desc" className="text-[13px] text-muted">

@@ -12,7 +12,7 @@ export function LineCard({ r, name, qualityInferred }: { r: LineResult; name: st
   const options = topOptions(r, catalog);
 
   return (
-    <article className="flex flex-col gap-3 rounded-2xl border border-line bg-panel p-4 sm:p-5">
+    <article data-card className="flex flex-col gap-3 rounded-2xl border border-line bg-panel p-4 sm:p-5">
       <div className="flex items-baseline justify-between gap-3">
         <h3 className="text-base font-semibold">{name}</h3>
         <span className="font-mono text-[15px] text-good">{r.savings > 0 ? `saves ${usd(r.savings)}` : "no saving"}</span>

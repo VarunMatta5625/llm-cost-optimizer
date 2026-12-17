@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { catalog } from "@/lib/engine/catalog";
 import { LineEditor } from "./line-editor";
-import { SlideToCalculate, type SlideState } from "./slide-to-calculate";
+import { CalculateToggle, type CalculateState } from "./calculate-toggle";
+import { prefersReducedMotion } from "@/lib/motion";
 import { updateDrafts, useDrafts } from "@/lib/workload-store";
 import { draftMeta, lineName, newDraft, validateDraft, MAX_LINES, type Draft } from "@/lib/workload";
 
@@ -16,7 +17,7 @@ export function ReviewClient() {
   const router = useRouter();
   const [openId, setOpenId] = useState<string | null | undefined>(undefined);
   const [showErrors, setShowErrors] = useState(false);
-  const [slideState, setSlide] = useState<SlideState>("idle");
+  const [slideState, setSlide] = useState<CalculateState>("idle");
 
   const lines = drafts ?? [];
   // Until the visitor chooses, the first line is open.
@@ -26,8 +27,8 @@ export function ReviewClient() {
   const firstBad = checks.findIndex((c) => Object.keys(c.errors).length > 0);
   const inferred = lines.reduce((n, d) => n + (d.confirmed ? 0 : d.inferred.length), 0);
   const confirmed = lines.filter((d) => d.confirmed).length;
-  // A rejected slide stops being an error as soon as the problems are fixed.
-  const slide: SlideState = slideState === "error" && badFields === 0 ? "idle" : slideState;
+  // A rejected calculation stops being an error as soon as the problems are fixed.
+  const slide: CalculateState = slideState === "error" && badFields === 0 ? "idle" : slideState;
 
   const patch = (id: string, change: Partial<Draft>) =>
     updateDrafts((all) => all.map((d) => (d.id === id ? { ...d, ...change, confirmed: false } : d)));
@@ -47,7 +48,8 @@ export function ReviewClient() {
       return;
     }
     setSlide("success");
-    router.push("/results");
+    // Let the switch finish its move before the page changes.
+    window.setTimeout(() => router.push("/results"), prefersReducedMotion() ? 0 : 380);
   };
 
   // J / K move between lines, A confirms the open line, E opens or closes it.
@@ -215,32 +217,24 @@ export function ReviewClient() {
 
       <section aria-labelledby="calc-h" className="sticky bottom-0 z-10 -mx-4 -mb-20 mt-2 flex flex-col gap-2.5 border-t border-line bg-panel px-4 pb-4 pt-2.5 md:static md:mx-0 md:mb-0 md:mt-0 md:gap-4 md:rounded-[18px] md:border md:p-5">
         <h2 id="calc-h" className="sr-only">Calculate</h2>
-        <div className="flex items-baseline justify-center gap-x-2 text-sm md:flex-wrap md:justify-start md:gap-x-5 md:gap-y-2">
-          <b className="font-semibold">{plural(lines.length, "line")}</b>
-          <span className={inferred > 0 ? "text-warn" : "text-muted"}>
-            {lines.length === 0 ? "No values yet" : plural(inferred, "inferred value")}
-          </span>
-          <span className="hidden text-faint md:block md:flex-[1_1_280px] md:text-right">Calculated by code. Nothing here is sent to an AI.</span>
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-6">
+          <div className="flex items-baseline justify-center gap-x-2 text-sm md:justify-start md:gap-x-4">
+            <b className="font-semibold">{plural(lines.length, "line")}</b>
+            <span className={inferred > 0 ? "text-warn" : "text-muted"}>
+              {lines.length === 0 ? "No values yet" : plural(inferred, "inferred value")}
+            </span>
+            <span className="hidden text-faint lg:inline">Calculated by code. Nothing here is sent to an AI.</span>
+          </div>
+          <CalculateToggle state={lines.length === 0 ? "disabled" : slide} onComplete={calculate} />
         </div>
-        <div className="flex flex-col gap-2.5 md:flex-row md:items-center md:gap-4">
-          <SlideToCalculate state={lines.length === 0 ? "disabled" : slide} onComplete={calculate} />
-          <button
-            type="button"
-            onClick={calculate}
-            disabled={lines.length === 0}
-            className="flex min-h-11 w-full flex-none items-center justify-center rounded-xl border border-line px-3.5 text-[15px] disabled:opacity-50 md:inline-flex md:w-auto md:rounded-[10px] md:text-sm"
-          >
-            Calculate savings
-          </button>
-        </div>
-        <p role="status" aria-live="polite" className={`text-center text-xs md:text-left md:text-[13px] ${slide === "idle" && lines.length > 0 ? "hidden md:block" : ""} ${slide === "error" ? "text-bad" : slide === "success" ? "text-good" : "text-faint"}`}>
+        <p role="status" aria-live="polite" className={`text-center text-xs empty:hidden md:text-left md:text-[13px] ${slide === "error" ? "text-bad" : slide === "success" ? "text-good" : "text-faint"}`}>
           {lines.length === 0
             ? "There is nothing to calculate yet: add at least one workload line."
             : slide === "error"
-              ? `Fix ${plural(badFields, "field")} first. The handle went back to the start.`
+              ? `Fix ${plural(badFields, "field")} first. The switch went back to the start.`
               : slide === "success"
                 ? "Opening your results."
-                : "Or press Enter on the handle, or use the Calculate savings button."}
+                : ""}
         </p>
       </section>
 

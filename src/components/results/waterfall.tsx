@@ -16,7 +16,7 @@ export function Waterfall({ report }: { report: Report }) {
         <h2 id="h-wf" className="text-lg font-semibold">Where the savings come from</h2>
         <p className="mt-1 text-sm text-muted">Each lever applies to what the one before left, so nothing is counted twice.</p>
       </div>
-      <figure className="m-0 rounded-2xl border border-line bg-panel p-4 sm:p-6" aria-describedby="wf-sum">
+      <figure data-bam="panel" className="m-0 rounded-2xl border border-line bg-panel p-4 sm:p-6" aria-describedby="wf-sum">
         {/* Phone: the same numbers as rows, so nothing scrolls sideways. */}
         <ul aria-hidden="true" className="flex flex-col gap-3.5 md:hidden">
           {bars.filter((b) => b.kind !== "gap").map((b) => {
@@ -31,8 +31,9 @@ export function Waterfall({ report }: { report: Report }) {
                 </div>
                 <div className="relative h-3 rounded-[3px] bg-panel-2">
                   <div
+                    data-bar-x
                     className={`absolute inset-y-0 rounded-[3px] ${b.kind === "total" ? "bg-[var(--total)]" : dash ? "border-[1.5px] border-dashed border-muted" : zero ? "bg-muted" : "bg-good"}`}
-                    style={{ left: pctOf(b.low), width: `max(3px, ${pctOf(b.high - b.low)})` }}
+                    style={{ left: pctOf(b.low), width: `max(3px, ${pctOf(b.high - b.low)})`, transformOrigin: "left" }}
                   />
                 </div>
               </li>
@@ -48,7 +49,7 @@ export function Waterfall({ report }: { report: Report }) {
           <div className="flex min-w-[520px] flex-1 flex-col gap-2.5">
             <div aria-hidden="true" className="relative mt-6" style={{ height: H }}>
               {ticks.map((t) => <span key={t} className="absolute inset-x-0 border-t border-line" style={{ bottom: y(t) }} />)}
-              <div className="absolute inset-0 grid grid-cols-8 gap-3.5">
+              <div className="absolute inset-0 grid gap-3.5" style={{ gridTemplateColumns: `repeat(${bars.length}, minmax(0, 1fr))` }}>
                 {bars.map((b, i) => {
                   if (b.kind === "gap") return <div key={i} />;
                   const zero = b.kind === "step" && b.high - b.low < 1e-9;
@@ -58,9 +59,9 @@ export function Waterfall({ report }: { report: Report }) {
                     : zero ? "bg-muted" : "bg-good";
                   return (
                     <div key={b.label} className="relative">
-                      <div className={`absolute inset-x-[12%] rounded ${fill}`} style={{ bottom: y(b.low), height: zero ? 2 : y(b.high - b.low), minHeight: 2 }} />
-                      {b.level !== null && i < 5 && <span className="absolute left-[88%] w-[calc(24%+14px)] border-t border-dashed border-faint" style={{ bottom: y(b.level) }} />}
-                      <span className="absolute -inset-x-1.5 text-center font-mono text-xs" style={{ bottom: `calc(${y(b.high)} + 6px)` }}>
+                      <div data-bar className={`absolute inset-x-[12%] rounded ${fill}`} style={{ bottom: y(b.low), height: zero ? 2 : y(b.high - b.low), minHeight: 2, transformOrigin: "bottom" }} />
+                      {b.level !== null && <span className="absolute left-[88%] w-[calc(24%+14px)] border-t border-dashed border-faint" style={{ bottom: y(b.level) }} />}
+                      <span data-bar-label className="absolute -inset-x-1.5 text-center font-mono text-xs" style={{ bottom: `calc(${y(b.high)} + 6px)` }}>
                         {b.kind === "total" ? usd(b.amount) : usd(-b.amount)}
                       </span>
                     </div>
@@ -68,7 +69,7 @@ export function Waterfall({ report }: { report: Report }) {
                 })}
               </div>
             </div>
-            <div aria-hidden="true" className="grid grid-cols-8 gap-3.5">
+            <div aria-hidden="true" className="grid gap-3.5" style={{ gridTemplateColumns: `repeat(${bars.length}, minmax(0, 1fr))` }}>
               {bars.map((b, i) => (
                 <div key={i} className="flex flex-col gap-0.5 text-center">
                   <span className="text-[13px]">{b.label}</span>

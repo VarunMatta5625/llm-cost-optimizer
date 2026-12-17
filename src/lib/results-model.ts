@@ -1,7 +1,5 @@
 import type { Catalog } from "./engine/catalog";
-import type { Line } from "./engine/line";
 import {
-  analyse,
   COMMITTED_DISCOUNT,
   tierLabel,
   type Levers,
@@ -58,21 +56,37 @@ export interface WaterfallBar {
   level: number | null;
 }
 
-export function waterfallBars(sel: Selection): WaterfallBar[] {
-  const { current: cur, levers: l, optimised } = sel;
-  const after1 = cur - l.downgrade;
-  const after2 = after1 - l.routing;
-  const after3 = after2 - l.caching;
+/** A lever that saves under half a cent is shown nowhere: it adds nothing to read. */
+const saves = (amount: number): boolean => amount >= 0.005;
+
+/** The levers that actually saved something, in the order they are applied. */
+export function activeLevers(l: Levers): Array<{ label: string; amount: number }> {
   return [
-    { label: "Today", note: "current spend", kind: "total", amount: cur, low: 0, high: cur, level: cur },
-    { label: "Model change", note: l.downgrade > 0 ? "" : "no line switched", kind: "step", amount: l.downgrade, low: after1, high: cur, level: after1 },
-    { label: "Routing", note: l.routing > 0 ? "" : "did not win on any line", kind: "step", amount: l.routing, low: after2, high: after1, level: after2 },
-    { label: "Caching", note: l.caching > 0 ? "" : "nothing to cache", kind: "step", amount: l.caching, low: after3, high: after2, level: after3 },
-    { label: "Batch", note: l.batch > 0 ? "" : "nothing can wait", kind: "step", amount: l.batch, low: optimised, high: after3, level: null },
-    { label: "Optimised", note: "end total", kind: "total", amount: optimised, low: 0, high: optimised, level: null },
-    { label: "", note: "", kind: "gap", amount: 0, low: 0, high: 0, level: null },
-    { label: "Committed", note: "assumption, not in totals", kind: "dash", amount: sel.committed, low: optimised - sel.committed, high: optimised, level: null },
+    { label: "Model change", amount: l.downgrade },
+    { label: "Routing", amount: l.routing },
+    { label: "Caching", amount: l.caching },
+    { label: "Batch", amount: l.batch },
+  ].filter((x) => saves(x.amount));
+}
+
+export function waterfallBars(sel: Selection): WaterfallBar[] {
+  const { current: cur, optimised } = sel;
+  const steps = activeLevers(sel.levers);
+  let running = cur;
+  const bars: WaterfallBar[] = [
+    { label: "Today", note: "current spend", kind: "total", amount: cur, low: 0, high: cur, level: steps.length > 0 ? cur : null },
   ];
+  steps.forEach((step, i) => {
+    const high = running;
+    running -= step.amount;
+    bars.push({ label: step.label, note: "", kind: "step", amount: step.amount, low: running, high, level: i < steps.length - 1 ? running : null });
+  });
+  bars.push({ label: "Optimised", note: "end total", kind: "total", amount: optimised, low: 0, high: optimised, level: null });
+  if (saves(sel.committed)) {
+    bars.push({ label: "", note: "", kind: "gap", amount: 0, low: 0, high: 0, level: null });
+    bars.push({ label: "Committed", note: "assumption, not in totals", kind: "dash", amount: sel.committed, low: optimised - sel.committed, high: optimised, level: null });
+  }
+  return bars;
 }
 
 /** A round axis maximum at or above `value`: 1, 2, 5 or 10 times a power of ten. */
@@ -89,8 +103,10 @@ export function axisLabel(v: number): string {
 
 /** The one sentence under the waterfall. It doubles as the chart's text alternative. */
 export function textSummary(sel: Selection): string {
-  const l = sel.levers;
-  return `Today ${usd(sel.current)} a month. Model change saves ${usd(l.downgrade)}, routing ${usd(l.routing)}, caching ${usd(l.caching)}, batch ${usd(l.batch)}, leaving ${usd(sel.optimised)}. The dashed bar is Meterline's flat ${COMMITTED_DISCOUNT * 100}% committed-capacity discount, an assumption kept out of the totals: it would save a further ${usd(sel.committed)}. Real terms depend on volume and contract length.`;
+  const steps = activeLevers(sel.levers);
+  const saved = steps.length > 0 ? `Savings: ${steps.map((x) => `${x.label.toLowerCase()} ${usd(x.amount)}`).join(", ")}, leaving ${usd(sel.optimised)}.` : "No lever saves anything on this workload.";
+  const committed = saves(sel.committed) ? ` The dashed bar is Meterline's flat ${COMMITTED_DISCOUNT * 100}% committed-capacity discount, an assumption kept out of the totals: it would save a further ${usd(sel.committed)}. Real terms depend on volume and contract length.` : "";
+  return `Today ${usd(sel.current)} a month. ${saved}${committed}`;
 }
 
 // --------------------------------------------------------------------------- per line
@@ -221,13 +237,6 @@ export function topOptions(r: LineResult, catalog: Catalog): TopOption[] {
       picked: m.id === pickedId,
     };
   });
-}
-
-/** Run the engine and report how long it took, for the "calculated by code in N ms" line. */
-export function analyseTimed(lines: Line[], catalog: Catalog): { report: Report; ms: number } {
-  const started = performance.now();
-  const report = analyse(lines, catalog);
-  return { report, ms: performance.now() - started };
 }
 
 const QUALITY_LABEL = { frontier: "frontier", good: "good enough", cheapest: "cheapest" } as const;

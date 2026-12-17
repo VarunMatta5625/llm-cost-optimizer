@@ -8,6 +8,7 @@ import {
   recommendedName,
   scatterPoints,
   selection,
+  textSummary,
   topOptions,
   usd,
   waterfallBars,
@@ -49,6 +50,18 @@ describe("waterfall", () => {
       expect(total).toBeCloseTo(sel.saving);
       expect(sel.current - total).toBeCloseTo(sel.optimised);
     }
+  });
+
+  it("leaves out a lever that saved nothing, and the committed bar when there is nothing to show", () => {
+    const labels = waterfallBars(selection(sample, null)).map((b) => b.label).filter(Boolean);
+    expect(labels).not.toContain("Routing");
+    expect(labels).toEqual(expect.arrayContaining(["Today", "Model change", "Optimised"]));
+    const text = textSummary(selection(sample, null));
+    expect(text).not.toMatch(/routing/i);
+    expect(text).not.toContain("$0 ");
+    const already = analyse([line({ model: "claude-haiku-5-5", quality: "cheapest", repeatShare: 0, delayShare: 0 })], catalog);
+    const bars = waterfallBars(selection(already, null)).map((b) => b.label).filter(Boolean);
+    expect(bars.filter((l) => l !== "Today" && l !== "Optimised" && l !== "Committed")).toEqual([]);
   });
 
   it("selection of all lines equals the report totals", () => {

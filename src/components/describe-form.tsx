@@ -1,14 +1,82 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { LineEditor } from "./line-editor";
-import { MAX_LINES, newDraft, lineName } from "@/lib/workload";
+import { useEffect, useMemo, useState } from "react";
+import { LineEditor, type Fill } from "./line-editor";
+import { loadGsap } from "@/lib/motion";
+import { stepsFor, shownAfter } from "@/lib/fill";
+import { MAX_LINES, newDraft, lineName, type Draft } from "@/lib/workload";
 import { updateDrafts, useDrafts } from "@/lib/workload-store";
 
-export function DescribeForm() {
+/** Lines AI intake has just saved, to be shown filling in. */
+export interface Filling {
+  run: number;
+  drafts: Draft[];
+}
+
+/** Placeholder shown while the model reads the description. */
+function ReadingSkeleton() {
+  return (
+    <div role="status" aria-label="Reading your description" className="flex flex-col gap-3.5 rounded-[14px] border border-line p-4">
+      <div className="flex items-center gap-2 text-sm text-muted">
+        <span className="inline-flex gap-1" aria-hidden="true">
+          {[0, 1, 2, 3].map((i) => (
+            <span key={i} className="wave size-[5px] rounded-full bg-fg" style={{ animationDelay: `${i * 0.12}s` }} />
+          ))}
+        </span>
+        Reading your description…
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-hidden="true">
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <div key={i} className={`flex flex-col gap-2 ${i === 0 ? "sm:col-span-2" : ""}`}>
+            <div className="h-3 w-24 animate-pulse rounded bg-panel-2 motion-reduce:animate-none" />
+            <div className="h-11 animate-pulse rounded-[10px] bg-panel-2 motion-reduce:animate-none" style={{ animationDelay: `${i * 0.08}s` }} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function DescribeForm({ reading = false, filling = null, onFilled }: { reading?: boolean; filling?: Filling | null; onFilled?: () => void }) {
   const drafts = useDrafts();
   const [blank] = useState(newDraft);
+  const [fill, setFill] = useState<Record<string, Fill> | null>(null);
+
+  useEffect(() => {
+    if (!filling) return;
+    const steps = stepsFor(filling.drafts);
+    let cancelled = false;
+    let stop = () => {};
+    loadGsap().then((gsap) => {
+      if (cancelled) return;
+      const progress = { n: 0 };
+      setFill(shownAfter(steps, 0));
+      const tween = gsap.to(progress, {
+        n: steps.length,
+        duration: steps.length * 0.075,
+        ease: "none",
+        onUpdate: () => setFill(shownAfter(steps, Math.floor(progress.n))),
+        onComplete: () => {
+          setFill(null);
+          onFilled?.();
+        },
+      });
+      stop = () => tween.kill();
+    });
+    return () => {
+      cancelled = true;
+      stop();
+      setFill(null);
+    };
+    // Only a new run restarts the fill; `onFilled` changing between renders must not.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filling?.run]);
+
+  // From the first render of a fill the form shows empty fields, so the saved values never flash.
+  const view = useMemo(() => fill ?? (filling ? shownAfter(stepsFor(filling.drafts), 0) : null), [fill, filling]);
+
+  if (reading) return <ReadingSkeleton />;
   if (drafts === null) return <div className="min-h-[300px]" aria-busy="true" />;
   // A visitor who opens the form always has one line to type into.
   const lines = drafts.length > 0 ? drafts : [blank];
@@ -34,6 +102,7 @@ export function DescribeForm() {
             draft={d}
             idPrefix={`f${i}`}
             showName
+            fill={view?.[d.id]}
             onChange={(patch) =>
               updateDrafts(() => lines.map((x) => (x.id === d.id ? { ...x, ...patch } : x)))
             }

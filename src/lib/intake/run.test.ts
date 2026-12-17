@@ -77,7 +77,7 @@ describe("intake falls back instead of failing", () => {
     await failsWith(deps({ fetch: async () => ok({ lines: [] }) }), 422, /couldn’t find an LLM workload/);
   });
   it("never lets an env var raise the cap above the hard limit", async () => {
-    const reserve = vi.fn(async (_cost: number, _cap: number) => true);
+    const reserve = vi.fn<Deps["reserveSpend"]>(async () => true);
     await runIntake(description, "ip", deps({ env: { AI_INTAKE_ENABLED: "true", LLM_API_KEY: "k", LLM_DAILY_CAP_USD: "500" }, reserveSpend: reserve }));
     expect(reserve.mock.calls[0][1]).toBe(5_000_000);
   });

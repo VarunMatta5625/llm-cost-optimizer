@@ -1,0 +1,178 @@
+import { describe, expect, it } from "vitest";
+import { catalog, QUALITIES, TASKS } from "./catalog";
+import {
+  analyse,
+  analyseLine,
+  COMMITTED_DISCOUNT,
+  monthlyCost,
+  routingPlan,
+} from "./engine";
+import { parseLine, type Line } from "./line";
+
+const BASE: Line = {
+  model: "claude-sonnet-5-5",
+  requests: 100_000,
+  inputTokens: 10_000,
+  outputTokens: 1_000,
+  task: "chat",
+  quality: "frontier",
+  repeatShare: 0,
+  delayShare: 0,
+};
+
+const sonnet = (changes: Partial<Line> = {}, requests = 100_000) =>
+  monthlyCost(catalog.models["claude-sonnet-5-5"], { ...BASE, ...changes }, requests);
+
+describe("cost engine", () => {
+  it("prices a request at list price", () => {
+    // 10k in at $2 plus 1k out at $10 is $0.03 a request
+    expect(sonnet().final).toBeCloseTo(3_000);
+  });
+
+  it("caching uses cache read and write prices", () => {
+    // 8k prefix at 90% x $0.10 + 10% x $2.50 = $0.34 per 1M instead of $2
+    expect(sonnet({ repeatShare: 0.8 }).cached).toBeCloseTo(3_000 - 800 * (2 - 0.34));
+  });
+
+  it("does not cache below the minimum prefix or traffic", () => {
+    const short = sonnet({ inputTokens: 500, repeatShare: 0.8 });
+    expect(short.cached).toBe(short.listPrice);
+    const quiet = sonnet({ repeatShare: 0.8 }, 100);
+    expect(quiet.cached).toBe(quiet.listPrice);
+  });
+
+  it("batches only the delayable share", () => {
+    expect(sonnet({ delayShare: 0.5 }).final).toBeCloseTo(3_000 * 0.75);
+  });
+
+  it("does not stack Groq batch with caching", () => {
+    const model = catalog.models["openai/gpt-oss-120b"];
+    const line = { ...BASE, repeatShare: 1, delayShare: 1 };
+    const cost = monthlyCost(model, line, line.requests);
+    expect(cost.final).toBeCloseTo(Math.min(cost.cached, cost.listPrice * 0.5));
+  });
+
+  it("uses long-context rates above the threshold", () => {
+    const cost = monthlyCost(
+      catalog.models["claude-haiku-5-5"],
+      { ...BASE, inputTokens: 200_000, outputTokens: 0 },
+      1,
+    );
+    expect(cost.listPrice).toBeCloseTo((200_000 * 0.5) / 1e6);
+  });
+});
+
+describe("levers", () => {
+  it("never double-counts: levers sum to the saving and none is negative", () => {
+    const line: Line = {
+      ...BASE,
+      model: "gpt-6.3-astra",
+      quality: "good",
+      repeatShare: 0.8,
+      delayShare: 0.5,
+    };
+    const result = analyseLine(line, catalog);
+    const total = Object.values(result.levers).reduce((a, b) => a + b, 0);
+    expect(total).toBeCloseTo(result.savings);
+    expect(Math.min(...Object.values(result.levers))).toBeGreaterThanOrEqual(0);
+    expect(Math.min(result.levers.downgrade, result.levers.routing)).toBe(0);
+    // caching is measured on the recommended model, not the one being replaced
+    const old = monthlyCost(catalog.models[line.model], line, line.requests);
+    expect(result.levers.caching).toBeLessThan(old.listPrice - old.cached);
+  });
+
+  it("applies the committed discount to what is left, outside the totals", () => {
+    const report = analyse([BASE], catalog);
+    expect(report.committedExtra).toBeCloseTo(report.optimised * COMMITTED_DISCOUNT);
+    expect(report.savings).toBeCloseTo(report.current - report.optimised);
+  });
+});
+
+describe("quality bars", () => {
+  it("keeps frontier lines on frontier models and never routes them", () => {
+    const result = analyseLine(BASE, catalog);
+    for (const [id] of result.plan.parts) {
+      expect(catalog.models[id].score).toBeGreaterThanOrEqual(50);
+    }
+    expect(routingPlan(BASE, catalog)).toBeNull();
+  });
+
+  it("admits when the current model is below the bar", () => {
+    const result = analyseLine({ ...BASE, model: "claude-haiku-5-5" }, catalog);
+    expect(result.plan.kind).toBe("keep");
+    expect(result.reason).toContain("below the frontier bar");
+  });
+
+  it("reports zero savings when already on the cheapest eligible setup", () => {
+    const line: Line = {
+      ...BASE,
+      model: "ministral-3-3b",
+      task: "classification",
+      quality: "cheapest",
+      inputTokens: 200,
+      outputTokens: 10,
+    };
+    const result = analyseLine(line, catalog);
+    expect(result.plan.kind).toBe("keep");
+    expect(result.savings).toBe(0);
+  });
+
+  it("never recommends, routes to or lists an unscored model", () => {
+    const unscored = new Set(
+      Object.values(catalog.models).filter((m) => m.score === null).map((m) => m.id),
+    );
+    expect(unscored.size).toBeGreaterThan(0);
+    for (const task of TASKS) {
+      for (const quality of QUALITIES) {
+        const line: Line = {
+          ...BASE,
+          model: "claude-opus-5-5",
+          task,
+          quality,
+          requests: 200_000,
+          inputTokens: 800,
+          outputTokens: 50,
+        };
+        const result = analyseLine(line, catalog);
+        const plans = [result.plan, ...result.top, routingPlan(line, catalog)];
+        for (const plan of plans) {
+          for (const [id] of plan?.parts ?? []) expect(unscored.has(id)).toBe(false);
+        }
+      }
+    }
+  });
+});
+
+describe("line validation", () => {
+  it("rejects values outside bounds, unknown models and wrong types", () => {
+    expect(() => parseLine({ ...BASE, requests: 0 }, catalog)).toThrow();
+    expect(() => parseLine({ ...BASE, repeatShare: 1.5 }, catalog)).toThrow();
+    expect(() => parseLine({ ...BASE, model: "gpt-9" }, catalog)).toThrow(/unknown model/);
+    expect(() => parseLine({ ...BASE, task: "poetry" }, catalog)).toThrow();
+    expect(() => parseLine({ ...BASE, requests: "100" }, catalog)).toThrow();
+    expect(parseLine(BASE, catalog)).toEqual(BASE);
+  });
+});
+
+describe("parity with the Python prototype", () => {
+  // Figures printed by `python3 poc/optimizer.py --demo` on the same data files.
+  it("matches the prototype on the demo workload", () => {
+    const lines: Line[] = [
+      {
+        model: "gpt-6.3-astra", requests: 40_000, inputTokens: 4_000, outputTokens: 400,
+        task: "chat", quality: "good", repeatShare: 0.75, delayShare: 0,
+      },
+      {
+        model: "claude-opus-5-5", requests: 200_000, inputTokens: 1_200, outputTokens: 50,
+        task: "classification", quality: "good", repeatShare: 0.6, delayShare: 1,
+      },
+    ];
+    const report = analyse(lines, catalog);
+    expect(report.current).toBeCloseTo(3_080, 6);
+    expect(report.optimised).toBeCloseTo(23.428, 6);
+    expect(report.levers.downgrade).toBeCloseTo(3_027, 6);
+    expect(report.levers.caching).toBeCloseTo(20.724, 6);
+    expect(report.levers.batch).toBeCloseTo(8.848, 6);
+    expect(report.committedExtra).toBeCloseTo(4.6856, 6);
+  });
+});

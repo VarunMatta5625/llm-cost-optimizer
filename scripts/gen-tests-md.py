@@ -16,11 +16,12 @@ DESC = {
     "src/lib/abuse.test.ts": ("Abuse guards (needs a database)", "Daily spend cap and per-IP rate limit under concurrent requests. The 5 database tests skip unless DATABASE_URL is set, so CI skips them."),
     "src/lib/workload.test.ts": ("Form and saved state", "Model matching, per-field validation, and rejecting corrupt saved state."),
     "src/lib/results-model.test.ts": ("Results page data", "Waterfall arithmetic, hiding levers that saved nothing, per-line explanations and chart data, so the numbers on screen come from tested code."),
+    "src/lib/leads.test.ts": ("Lead form", "Validation of every field, the honeypot, the per-visitor limit, refusing when the database is down, and (with a database) one row per email and intent. The database test skips without `DATABASE_URL`."),
     "src/lib/fill.test.ts": ("AI intake fill animation", "The word-by-word reveal starts empty, shows words in order, and ends on exactly the saved values."),
 }
 order = [f for f in DESC if f in tests]
 total = sum(len(v) for v in tests.values())
-db = len(tests["src/lib/abuse.test.ts"]) - 2
+db = len(tests["src/lib/abuse.test.ts"]) - 2 + 1
 
 md = [f"""# Tests
 
@@ -35,7 +36,7 @@ npm test                      # {total - db} run, {db} database tests skip
 npm run lint && npm run typecheck   # what CI also runs
 ```
 
-The {db} database tests need a Postgres database. To run them, set `DATABASE_URL` (see `.env.example`),
+The {db} database tests (in `abuse.test.ts` and `leads.test.ts`) need a Postgres database. To run them, set `DATABASE_URL` (see `.env.example`),
 run `npm run db:migrate` once, then `node --env-file=.env node_modules/vitest/vitest.mjs run`.
 They clean up the rows they create. CI has no database, so it skips them.
 
@@ -69,7 +70,7 @@ python3 -m unittest discover -s poc -v
 
 The React screens (Describe, Review, Results, the calculate switch) and the GSAP animations are checked by hand
 in a browser and by Lighthouse; there are no component or end-to-end tests yet. The email and share-page tests
-will be added with those features.
+will be added with those features. The call-to-action cards and the lead form are checked by hand in a browser against both bands.
 """)
 open("TESTS.md", "w").write("\n".join(md) + "\n")
 print(f"wrote TESTS.md: {total} tests")

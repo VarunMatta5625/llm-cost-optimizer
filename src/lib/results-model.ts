@@ -1,12 +1,25 @@
 import type { Catalog } from "./engine/catalog";
 import {
   COMMITTED_DISCOUNT,
+  HIGH_SAVINGS,
+  LOW_SAVINGS,
   tierLabel,
   type Levers,
   type LineResult,
   type Report,
   type TierLabel,
 } from "./engine/engine";
+
+/**
+ * Which call to action the Results page shows. Over $1,000 a month the saving is big enough to
+ * offer a call; otherwise the honest offer is an email when prices drop. Under $50 the page also
+ * says plainly that there is little to gain ("quiet").
+ */
+export type CtaBand = "call" | "alerts" | "quiet";
+
+export function ctaBand(monthlySavings: number): CtaBand {
+  return monthlySavings > HIGH_SAVINGS ? "call" : monthlySavings < LOW_SAVINGS ? "quiet" : "alerts";
+}
 
 /** Whole dollars, or cents under $10 so small figures do not round to nothing. */
 export function usd(n: number): string {

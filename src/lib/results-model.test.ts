@@ -4,6 +4,7 @@ import { analyse } from "./engine/engine";
 import type { Line } from "./engine/line";
 import {
   alternativeNote,
+  ctaBand,
   niceMax,
   recommendedName,
   scatterPoints,
@@ -113,5 +114,17 @@ describe("why text", () => {
     const b = whyText(code, catalog);
     expect(b.bar).toBe("frontier, 55 for code");
     expect(b.rest).toBe("GPT-6.2 Sol is already the cheapest model that clears it.");
+  });
+});
+
+describe("call to action band", () => {
+  it("offers a call only above $1,000 a month", () => {
+    expect(ctaBand(1_000.01)).toBe("call");
+    expect(ctaBand(1_000)).toBe("alerts");
+  });
+  it("is honest that there is little to gain under $50 a month", () => {
+    expect(ctaBand(49.99)).toBe("quiet");
+    expect(ctaBand(0)).toBe("quiet");
+    expect(ctaBand(50)).toBe("alerts");
   });
 });

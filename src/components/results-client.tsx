@@ -13,6 +13,7 @@ import { lineName, validateDraft } from "@/lib/workload";
 import { useDrafts } from "@/lib/workload-store";
 import { Footer, formatChecked } from "./footer";
 import { HowCalculated } from "./results/how-calculated";
+import { ResultsCta } from "./results/cta";
 import { LineCard } from "./results/line-card";
 import { Waterfall } from "./results/waterfall";
 
@@ -49,7 +50,8 @@ export function ResultsClient() {
         .from("[data-bar]", { scaleY: 0, duration: 0.75, ease: "power4.out", stagger: 0.09 }, 0.4)
         .from("[data-bar-x]", { scaleX: 0, duration: 0.75, ease: "power4.out", stagger: 0.09 }, 0.4)
         .from("[data-bar-label]", { autoAlpha: 0, y: 8, duration: 0.3, stagger: 0.09 }, 0.75)
-        .from("[data-card]", { autoAlpha: 0, y: 36, duration: 0.55, stagger: 0.1 }, 0.8);
+        .from("[data-card]", { autoAlpha: 0, y: 36, duration: 0.55, stagger: 0.1 }, 0.8)
+        .from("[data-bam=cta]", { autoAlpha: 0, y: 24, duration: 0.5 }, ">-0.2");
     },
     { scope: page, dependencies: [ready] },
   );
@@ -81,7 +83,7 @@ export function ResultsClient() {
         </p>
         <h1 id="h-top" data-bam="headline" className="max-w-[820px] text-[26px] font-semibold leading-tight tracking-[-0.015em] sm:text-[32px]">
           {worthIt ? (
-            <>You could save about <span data-count={Math.round(report.savings)} aria-hidden="true">{usd(report.savings)}</span><span className="sr-only">{usd(report.savings)}</span> a month <span className="text-good">({pct}%)</span> and still meet your quality bar on every line.</>
+            <>You could save about <span data-count={Math.round(report.savings)} aria-hidden="true">{usd(report.savings)}</span><span className="sr-only">{usd(report.savings)}</span> a month, {usd(report.savings * 12)} a year <span className="text-good">({pct}%)</span>, and still meet your quality bar on every line.</>
           ) : (
             "Your setup is already close to the cheapest that meets your quality bar."
           )}
@@ -96,6 +98,8 @@ export function ResultsClient() {
           <LineCard key={drafts[i].id} r={r} name={lineName(drafts[i], i)} qualityInferred={!drafts[i].confirmed && drafts[i].inferred.includes("quality")} />
         ))}
       </section>
+
+      <ResultsCta savings={report.savings} committedExtra={report.committedExtra} models={report.lines.map((r) => r.line.model)} />
 
       <HowCalculated />
       <Footer />

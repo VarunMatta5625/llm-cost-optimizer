@@ -11,9 +11,13 @@ export const lineSchema = z.object({
   quality: z.enum(QUALITIES),
   repeatShare: z.number().min(0).max(1),
   delayShare: z.number().min(0).max(1),
+  /** Today's bill already includes prompt caching. */
+  usesCaching: z.boolean().default(false),
+  /** Today's bill already includes the batch discount on the delayable share. */
+  usesBatch: z.boolean().default(false),
 });
 
-export type Line = z.infer<typeof lineSchema>;
+export type Line = z.output<typeof lineSchema>;
 
 export function parseLine(raw: unknown, catalog: Catalog): Line {
   const line = lineSchema.parse(raw);

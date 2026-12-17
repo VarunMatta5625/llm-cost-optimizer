@@ -18,6 +18,8 @@ const BASE: Line = {
   quality: "frontier",
   repeatShare: 0,
   delayShare: 0,
+  usesCaching: false,
+  usesBatch: false,
 };
 
 const sonnet = (changes: Partial<Line> = {}, requests = 100_000) =>
@@ -79,6 +81,39 @@ describe("levers", () => {
     // caching is measured on the recommended model, not the one being replaced
     const old = monthlyCost(catalog.models[line.model], line, line.requests);
     expect(result.levers.caching).toBeLessThan(old.listPrice - old.cached);
+  });
+
+  it("prices today's bill with only the levers already in use", () => {
+    const line: Line = { ...BASE, quality: "good", repeatShare: 0.8, delayShare: 0.5 };
+    const none = analyseLine(line, catalog);
+    const both = analyseLine({ ...line, usesCaching: true, usesBatch: true }, catalog);
+    expect(none.current).toBeCloseTo(3_000); // list price
+    expect(both.current).toBeLessThan(none.current);
+    // same final cost, so already-in-use levers shrink the saving, never the end state
+    expect(both.plan.cost.final).toBeCloseTo(none.plan.cost.final);
+    expect(both.savings).toBeCloseTo(both.current - both.plan.cost.final);
+    expect(both.levers.caching).toBeCloseTo(0);
+    expect(both.levers.batch).toBeCloseTo(0);
+  });
+
+  it("keeps levers non-negative and summing to the saving whatever is ticked", () => {
+    for (const usesCaching of [false, true]) {
+      for (const usesBatch of [false, true]) {
+        const line: Line = {
+          ...BASE,
+          model: "gpt-6.3-astra",
+          quality: "good",
+          repeatShare: 0.7,
+          delayShare: 0.4,
+          usesCaching,
+          usesBatch,
+        };
+        const r = analyseLine(line, catalog);
+        const values = Object.values(r.levers);
+        expect(values.reduce((a, b) => a + b, 0)).toBeCloseTo(r.savings);
+        expect(Math.min(...values)).toBeGreaterThanOrEqual(-1e-9);
+      }
+    }
   });
 
   it("applies the committed discount to what is left, outside the totals", () => {
@@ -161,10 +196,12 @@ describe("parity with the Python prototype", () => {
       {
         model: "gpt-6.3-astra", requests: 40_000, inputTokens: 4_000, outputTokens: 400,
         task: "chat", quality: "good", repeatShare: 0.75, delayShare: 0,
+        usesCaching: false, usesBatch: false,
       },
       {
         model: "claude-opus-5-5", requests: 200_000, inputTokens: 1_200, outputTokens: 50,
         task: "classification", quality: "good", repeatShare: 0.6, delayShare: 1,
+        usesCaching: false, usesBatch: false,
       },
     ];
     const report = analyse(lines, catalog);

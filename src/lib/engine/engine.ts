@@ -24,7 +24,19 @@ const addCost = (a: Cost, b: Cost): Cost => ({
   final: a.final + b.final,
 });
 
-export function monthlyCost(model: Model, line: Line, requests: number): Cost {
+/** Which levers to price in. Today's bill has only the ones the user already uses. */
+export interface Apply {
+  cache: boolean;
+  batch: boolean;
+}
+const ALL: Apply = { cache: true, batch: true };
+
+export function monthlyCost(
+  model: Model,
+  line: Line,
+  requests: number,
+  apply: Apply = ALL,
+): Cost {
   let priceIn = model.input;
   let priceOut = model.output;
   let cache = model.cache;
@@ -39,13 +51,13 @@ export function monthlyCost(model: Model, line: Line, requests: number): Cost {
 
   let cached = plain;
   const prefix = line.inputTokens * line.repeatShare;
-  if (cache && prefix >= model.cacheMinTokens && requests >= MIN_REQUESTS_FOR_CACHE) {
+  if (apply.cache && cache && prefix >= model.cacheMinTokens && requests >= MIN_REQUESTS_FOR_CACHE) {
     const prefixPrice = CACHE_HIT_RATE * cache.read + (1 - CACHE_HIT_RATE) * cache.write;
     cached = Math.min(plain, plain - (prefix * (priceIn - prefixPrice)) / 1e6);
   }
 
   let batched = cached;
-  if (model.batch) {
+  if (apply.batch && model.batch) {
     batched = model.batch.stacksWithCache
       ? cached * model.batch.multiplier
       : Math.min(cached, plain * model.batch.multiplier);
@@ -127,7 +139,7 @@ export interface Levers {
 
 export interface LineResult {
   line: Line;
-  /** Current model at list price, no levers. */
+  /** Today's bill: the current model at list price, plus any levers already in use. */
   current: number;
   plan: Plan;
   top: Plan[];
@@ -136,26 +148,39 @@ export interface LineResult {
   savings: number;
 }
 
+/** Cost of a plan with only some levers priced in. */
+function planCost(plan: Plan, line: Line, catalog: Catalog, apply: Apply): number {
+  return plan.parts.reduce(
+    (total, [id, share]) =>
+      total + monthlyCost(catalog.models[id], line, line.requests * share, apply).final,
+    0,
+  );
+}
+
 export function analyseLine(line: Line, catalog: Catalog): LineResult {
+  const held: Apply = { cache: line.usesCaching, batch: line.usesBatch };
   const keep = buildPlan("keep", [[line.model, 1]], line, catalog);
-  const current = keep.cost.listPrice;
+  // Today's bill: the current model with only the levers already in use.
+  const current = planCost(keep, line, catalog, held);
   const eligible = options(line, catalog);
   const routed = routingPlan(line, catalog);
   // Downgrade and routing both change the model, so exactly one plan wins.
-  // A dearer list price is never recommended, so no lever can go negative.
+  // A plan that costs more than today before any new lever is never recommended,
+  // so no lever can go negative.
   const candidates = [keep, ...eligible, ...(routed ? [routed] : [])].filter(
-    (p) => p.cost.listPrice <= current + 1e-9,
+    (p) => planCost(p, line, catalog, held) <= current + 1e-9,
   );
   const plan = candidates.reduce((best, p) => (comparePlans(p, best) < 0 ? p : best));
 
+  // Chain from today's bill: change model, then add caching, then add batch.
+  const afterModel = planCost(plan, line, catalog, held);
+  const afterCaching = planCost(plan, line, catalog, { cache: true, batch: line.usesBatch });
   const levers: Levers = {
-    downgrade: 0,
-    routing: 0,
-    caching: plan.cost.listPrice - plan.cost.cached,
-    batch: plan.cost.cached - plan.cost.final,
+    downgrade: plan.kind === "downgrade" ? current - afterModel : 0,
+    routing: plan.kind === "routing" ? current - afterModel : 0,
+    caching: afterModel - afterCaching,
+    batch: afterCaching - plan.cost.final,
   };
-  if (plan.kind === "downgrade") levers.downgrade = current - plan.cost.listPrice;
-  if (plan.kind === "routing") levers.routing = current - plan.cost.listPrice;
 
   return {
     line,

@@ -15,6 +15,7 @@
   --bad: #d98282;
   --warn: #d4a464;
   --bad-bg: rgba(217, 130, 130, 0.1);
+  --total: #5e5e66;
   color-scheme: dark;
 }
 
@@ -33,6 +34,7 @@
     --bad: #a34848;
     --warn: #8a5a1c;
     --bad-bg: rgba(163, 72, 72, 0.08);
+    --total: #a9a8a2;
     color-scheme: light;
   }
 }

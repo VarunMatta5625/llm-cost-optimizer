@@ -1,0 +1,91 @@
+import { describe, expect, it } from "vitest";
+import { catalog } from "./engine/catalog";
+import { analyse } from "./engine/engine";
+import type { Line } from "./engine/line";
+import {
+  alternativeNote,
+  niceMax,
+  recommendedName,
+  scatterPoints,
+  selection,
+  topOptions,
+  usd,
+  waterfallBars,
+} from "./results-model";
+
+const line = (over: Partial<Line>): Line => ({
+  model: "gpt-6.3-astra", requests: 1_200_000, inputTokens: 1_800, outputTokens: 350,
+  task: "chat", quality: "good", repeatShare: 0.7, delayShare: 0,
+  usesCaching: false, usesBatch: false, ...over,
+});
+
+const sample = analyse(
+  [
+    line({}),
+    line({ model: "gpt-6.2-sol", requests: 300_000, inputTokens: 6_000, outputTokens: 800, task: "code", quality: "frontier", repeatShare: 0.5 }),
+  ],
+  catalog,
+);
+
+describe("formatting", () => {
+  it("shows whole dollars, and cents only under $10", () => {
+    expect(usd(41_237.4)).toBe("$41,237");
+    expect(usd(8.847)).toBe("$8.85");
+    expect(usd(-1_539)).toBe("−$1,539");
+    expect(usd(0)).toBe("$0");
+  });
+  it("rounds an axis up to 1, 2 or 5 times a power of ten", () => {
+    expect([niceMax(46_080), niceMax(3_360), niceMax(130)]).toEqual([50_000, 5_000, 200]);
+  });
+});
+
+describe("waterfall", () => {
+  it("steps add up from today to the optimised total", () => {
+    for (const index of [null, 0, 1]) {
+      const sel = selection(sample, index);
+      const steps = waterfallBars(sel, index === null ? "all" : "line").filter((b) => b.kind === "step");
+      const total = steps.reduce((t, b) => t + b.amount, 0);
+      expect(total).toBeCloseTo(sel.saving);
+      expect(sel.current - total).toBeCloseTo(sel.optimised);
+    }
+  });
+
+  it("selection of all lines equals the report totals", () => {
+    const sel = selection(sample, null);
+    expect(sel.current).toBeCloseTo(sample.current);
+    expect(sel.optimised).toBeCloseTo(sample.optimised);
+    expect(sel.committed).toBeCloseTo(sample.committedExtra);
+  });
+});
+
+describe("line explanations", () => {
+  const [chat, code] = sample.lines;
+
+  it("says what routing would have saved when a model switch won", () => {
+    expect(chat.plan.kind).toBe("downgrade");
+    expect(alternativeNote(chat, catalog)).toMatch(/^Routing instead would save \$[\d,]+: 60% of chat requests to /);
+  });
+
+  it("explains that frontier lines are never routed", () => {
+    expect(code.plan.kind).toBe("keep");
+    expect(alternativeNote(code, catalog)).toContain("Routing is never used on frontier lines.");
+    expect(recommendedName(code, catalog)).toBe("GPT-6.2 Sol, with caching");
+  });
+});
+
+describe("chart data", () => {
+  it("never plots or lists an unscored model", () => {
+    const unscored = new Set(Object.values(catalog.models).filter((m) => m.score === null).map((m) => m.name));
+    for (const r of sample.lines) {
+      for (const p of scatterPoints(r, catalog)) expect(unscored.has(p.name)).toBe(false);
+      for (const o of topOptions(r, catalog)) expect(unscored.has(o.name)).toBe(false);
+    }
+  });
+
+  it("marks the picked model in the top options", () => {
+    const options = topOptions(sample.lines[0], catalog);
+    expect(options.filter((o) => o.picked)).toHaveLength(1);
+    expect(options[0].picked).toBe(true);
+    expect(options[0].tradeOff).toMatch(/points$/);
+  });
+});

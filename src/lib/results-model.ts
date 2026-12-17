@@ -1,0 +1,233 @@
+import type { Catalog } from "./engine/catalog";
+import type { Line } from "./engine/line";
+import {
+  analyse,
+  COMMITTED_DISCOUNT,
+  tierLabel,
+  type Levers,
+  type LineResult,
+  type Report,
+  type TierLabel,
+} from "./engine/engine";
+
+/** Whole dollars, or cents under $10 so small figures do not round to nothing. */
+export function usd(n: number): string {
+  const sign = n < 0 ? "−" : "";
+  const abs = Math.abs(n);
+  return abs > 0 && abs < 10
+    ? `${sign}$${abs.toFixed(2)}`
+    : `${sign}$${Math.round(abs).toLocaleString("en-US")}`;
+}
+
+export const pct = (value: number, of: number): string =>
+  `${of > 0 ? ((Math.abs(value) / of) * 100).toFixed(1) : "0.0"}%`;
+
+// --------------------------------------------------------------------------- selection
+
+export interface Selection {
+  current: number;
+  levers: Levers;
+  saving: number;
+  optimised: number;
+  committed: number;
+}
+
+/** The whole report (index null) or one line, in the shape the waterfall needs. */
+export function selection(report: Report, index: number | null): Selection {
+  const source =
+    index === null
+      ? { current: report.current, levers: report.levers }
+      : { current: report.lines[index].current, levers: report.lines[index].levers };
+  const saving = Object.values(source.levers).reduce((a, b) => a + b, 0);
+  const optimised = source.current - saving;
+  return { ...source, saving, optimised, committed: optimised * COMMITTED_DISCOUNT };
+}
+
+export type BarKind = "total" | "step" | "dash" | "gap";
+
+export interface WaterfallBar {
+  label: string;
+  note: string;
+  kind: BarKind;
+  /** Value shown above the bar, as a positive amount. */
+  amount: number;
+  /** Bar spans from `low` to `high`, in dollars. */
+  low: number;
+  high: number;
+  /** Where the connector to the next bar sits, in dollars. */
+  level: number | null;
+}
+
+export function waterfallBars(sel: Selection, scope: "all" | "line"): WaterfallBar[] {
+  const { current: cur, levers: l, optimised } = sel;
+  const after1 = cur - l.downgrade;
+  const after2 = after1 - l.routing;
+  const after3 = after2 - l.caching;
+  const none = (what: string) => (scope === "all" ? `did not win on any line` : what);
+  return [
+    { label: "Today", note: "current spend", kind: "total", amount: cur, low: 0, high: cur, level: cur },
+    { label: "Model change", note: l.downgrade > 0 ? "" : none("not used on this line"), kind: "step", amount: l.downgrade, low: after1, high: cur, level: after1 },
+    { label: "Routing", note: l.routing > 0 ? "" : none("did not win on this line"), kind: "step", amount: l.routing, low: after2, high: after1, level: after2 },
+    { label: "Caching", note: l.caching > 0 ? "" : "nothing to cache", kind: "step", amount: l.caching, low: after3, high: after2, level: after3 },
+    { label: "Batch", note: l.batch > 0 ? "" : "nothing can wait", kind: "step", amount: l.batch, low: optimised, high: after3, level: null },
+    { label: "Optimised", note: "end total", kind: "total", amount: optimised, low: 0, high: optimised, level: null },
+    { label: "", note: "", kind: "gap", amount: 0, low: 0, high: 0, level: null },
+    { label: "Committed", note: "assumption, not in totals", kind: "dash", amount: sel.committed, low: optimised - sel.committed, high: optimised, level: null },
+  ];
+}
+
+/** A round axis maximum at or above `value`: 1, 2, 5 or 10 times a power of ten. */
+export function niceMax(value: number): number {
+  if (value <= 0) return 1;
+  const p = 10 ** Math.floor(Math.log10(value));
+  const f = value / p;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p;
+}
+
+export function axisLabel(v: number): string {
+  return v >= 1000 ? `$${+(v / 1000).toFixed(1)}k` : v >= 1 ? `$${+v.toFixed(1)}` : `$${+v.toFixed(2)}`;
+}
+
+export function textSummary(sel: Selection, name: string): string {
+  const l = sel.levers;
+  return `${name}: today ${usd(sel.current)} a month. Model change saves ${usd(l.downgrade)}, routing ${usd(l.routing)}, caching ${usd(l.caching)}, batch ${usd(l.batch)}. Optimised: ${usd(sel.optimised)}. Committed capacity, not included, would save a further ${usd(sel.committed)}.`;
+}
+
+// --------------------------------------------------------------------------- per line
+
+const LEVER_NAME: Record<keyof Levers, string> = {
+  downgrade: "model change",
+  routing: "routing",
+  caching: "caching",
+  batch: "batch",
+};
+
+export function mainLever(levers: Levers): string | null {
+  const [name, value] = (Object.entries(levers) as [keyof Levers, number][]).sort(
+    (a, b) => b[1] - a[1],
+  )[0];
+  return value > 0 ? LEVER_NAME[name] : null;
+}
+
+/** "A → B", or what changes when the model stays. */
+export function changeText(r: LineResult, catalog: Catalog): string {
+  const current = catalog.models[r.line.model].name;
+  if (r.plan.kind === "downgrade") return `${current} → ${catalog.models[r.plan.parts[0][0]].name}`;
+  if (r.plan.kind === "routing") {
+    return `${current} → ${catalog.models[r.plan.parts[1][0]].name} for easy requests`;
+  }
+  const used = [r.levers.caching > 0 && "caching", r.levers.batch > 0 && "batch"].filter(Boolean);
+  return used.length ? `${current}, unchanged; ${used.join(" and ")} only` : `${current}, no change`;
+}
+
+/** Name of the recommended setup, as shown in the breakdown table. */
+export function recommendedName(r: LineResult, catalog: Catalog): string {
+  if (r.plan.kind === "routing") {
+    return `${catalog.models[r.plan.parts[0][0]].name} + ${catalog.models[r.plan.parts[1][0]].name}`;
+  }
+  const name = catalog.models[r.plan.parts[0][0]].name;
+  if (r.plan.kind !== "keep") return name;
+  const used = [r.levers.caching > 0 && "caching", r.levers.batch > 0 && "batch"].filter(Boolean);
+  return used.length ? `${name}, with ${used.join(" and ")}` : name;
+}
+
+/** Benchmark-point change from today's model to the recommended one, or null if either is unscored. */
+export function pointChange(r: LineResult, catalog: Catalog): number | null {
+  const from = catalog.models[r.line.model].score;
+  const to = catalog.models[r.plan.parts[0][0]].score;
+  return from === null || to === null || r.plan.kind === "keep" ? null : to - from;
+}
+
+/** What the option that was not picked would have done, or why it was not used. */
+export function alternativeNote(r: LineResult, catalog: Catalog): string | null {
+  const current = catalog.models[r.line.model].name;
+  const { routing, switching } = r.alternatives;
+  if (r.plan.kind === "downgrade" && routing && routing.savings > 0) {
+    const [smallId, share] = routing.plan.parts[1];
+    return `Routing instead would save ${usd(routing.savings)}: ${Math.round(share * 100)}% of ${r.line.task} requests to ${catalog.models[smallId].name}, the rest on ${current}.`;
+  }
+  if (r.plan.kind === "routing" && switching && switching.savings > 0) {
+    return `Switching the whole line to ${catalog.models[switching.plan.parts[0][0]].name} would save ${usd(switching.savings)}.`;
+  }
+  if (r.plan.kind === "keep") {
+    const never = r.line.quality === "frontier" ? "Routing is never used on frontier lines. " : "";
+    if (switching && switching.savings < 0) {
+      return `${never}The next option, ${catalog.models[switching.plan.parts[0][0]].name}, would cost ${usd(-switching.savings)} more a month.`;
+    }
+    return never.trim() || null;
+  }
+  return null;
+}
+
+// --------------------------------------------------------------------------- scatter
+
+export interface ScatterPoint {
+  name: string;
+  role: "Today" | "Recommended" | "Other option";
+  cost: number;
+  score: number;
+}
+
+export function scatterPoints(r: LineResult, catalog: Catalog): ScatterPoint[] {
+  const points: ScatterPoint[] = [];
+  const today = catalog.models[r.line.model];
+  if (today.score !== null) {
+    points.push({ name: today.name, role: "Today", cost: r.current, score: today.score });
+  }
+  const main = catalog.models[r.plan.parts[0][0]];
+  if (main.score !== null) {
+    points.push({ name: recommendedName(r, catalog), role: "Recommended", cost: r.plan.cost.final, score: main.score });
+  }
+  const used = new Set(r.plan.parts.map(([id]) => id).concat(r.line.model));
+  for (const plan of r.top) {
+    const m = catalog.models[plan.parts[0][0]];
+    if (used.has(m.id) || m.score === null || points.length >= 4) continue;
+    points.push({ name: m.name, role: "Other option", cost: plan.cost.final, score: m.score });
+  }
+  return points;
+}
+
+// --------------------------------------------------------------------------- top options
+
+export interface TopOption {
+  name: string;
+  provider: string;
+  price: string;
+  tier: TierLabel;
+  cost: number;
+  tradeOff: string;
+  picked: boolean;
+}
+
+const dollars = (n: number) => `$${n.toFixed(2)}`;
+
+export function topOptions(r: LineResult, catalog: Catalog): TopOption[] {
+  const today = catalog.models[r.line.model];
+  const pickedId = r.plan.kind === "routing" ? null : r.plan.parts[0][0];
+  return r.top.map((plan) => {
+    const m = catalog.models[plan.parts[0][0]];
+    const isToday = m.id === today.id;
+    const delta = today.score !== null && m.score !== null ? m.score - today.score : null;
+    const move = isToday
+      ? "No model change"
+      : `${m.provider === today.provider ? "Stay on" : "Move to"} ${m.provider}`;
+    const points = delta === null || isToday ? "" : `; ${delta > 0 ? "+" : delta < 0 ? "−" : "±"}${Math.abs(delta)} points`;
+    const levers = isToday ? "; caching and batch only" : "";
+    return {
+      name: isToday ? `${m.name} (today)` : m.name,
+      provider: m.provider,
+      price: `${dollars(m.input)} / ${dollars(m.output)}`,
+      tier: tierLabel(m.score),
+      cost: plan.cost.final,
+      tradeOff: `${move}${points}${levers}`,
+      picked: m.id === pickedId,
+    };
+  });
+}
+
+/** Run the engine and report how long it took, for the "calculated by code in N ms" line. */
+export function analyseTimed(lines: Line[], catalog: Catalog): { report: Report; ms: number } {
+  const started = performance.now();
+  const report = analyse(lines, catalog);
+  return { report, ms: performance.now() - started };
+}

@@ -58,7 +58,7 @@ Carried over from Day 2:
 
 ## Day 4 — Fri 18 Dec: form + AI intake
 - [x] Multi-line form with all seven fields; persists across reload.
-- [ ] Accessible labels, keyboard use, visible errors.
+- [x] Accessible labels, keyboard use, visible errors. (Re-check with Lighthouse on Day 6.)
 - [x] DB schema for rate limits and daily LLM spend (before the intake route).
 - [x] Intake route: structured output, Zod validation, timeout.
 - [x] Review-and-edit before calculation; inferred values marked.
@@ -70,10 +70,10 @@ Carried over from Day 2:
 
 ## Day 5 — Sat 19 Dec: results, storage, leads, sharing
 - [x] Results page: current, optimised, annual savings; per-line breakdown; top 3; lever chart with text alternative.
-- [ ] Over $1,000/month: Meterline call offer. Under $50/month: honest message + price-drop signup.
+- [x] Over $1,000/month: Meterline call offer. Under $50/month: honest message + price-drop signup. (Both store a lead; nothing is emailed yet.)
 - [x] "How we calculated this" section.
-- [ ] Tables: reports and leads (separate). Email asked **after** results.
-- [ ] Lead endpoint: validation, field max lengths, rate limit.
+- [ ] Tables: reports and leads (separate). Leads done, email asked **after** results; reports table comes with the share page.
+- [x] Lead endpoint: validation, field max lengths, rate limit, honeypot (`/api/leads`, `leads` table).
 - [ ] Transactional email with report link.
 - [ ] Public URL (unguessable ID), no email or company; dynamic OG image; Twitter tags; growth-loop CTA.
 - [ ] **[YOU]** Interview 3. Commit any change each conversation caused the same day.
@@ -82,9 +82,9 @@ Carried over from Day 2:
 ## Day 6 — Sun 20 Dec: polish, documents, verification
 - [ ] Visual polish, mobile; Lighthouse mobile 85 / 90 / 90.
 - [ ] CUSTOMER_CONVERSATIONS.md (3 × 150-300 words, 3+ quotes each).
-- [ ] LANDING_COPY.md, GTM.md (300-700), UNIT_ECONOMICS.md (300-700), METRICS.md (200-500).
-- [ ] ARCHITECTURE.md incl. diagram, abuse protection, cap behaviour, 10k reports/day.
-- [ ] README.md with screenshots, demo video link, 5 decisions. **[YOU]** record video.
+- [x] LANDING_COPY.md, GTM.md (300-700), UNIT_ECONOMICS.md (300-700), METRICS.md (200-500). (Drafts 17 Dec with stated assumptions; **[YOU]** correct them with what the interviews show.)
+- [x] ARCHITECTURE.md incl. diagram, abuse protection, cap behaviour, 10k reports/day. (Draft 17 Dec; update when the share page ships.)
+- [ ] README.md with screenshots, demo video link, 5 decisions (decisions written 17 Dec). **[YOU]** record video.
 - [ ] TESTS.md. RETRO.md (5 × 150-400 words) **[YOU]** from real notes.
 - [ ] Fresh clone check; manual failure-path tests; secret scan; spot-check 5 prices; `wc -w *.md`.
 - [ ] BUILD_LOG Day 6; CI green.

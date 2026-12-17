@@ -20,3 +20,15 @@ _Assumptions (2026-12-16):_
 - Where a provider states no minimum cacheable prefix (DeepSeek, Together, Groq), 1,024 tokens is assumed.
 - Providers without a clear mid tier (DeepSeek, Groq) list only the models they sell.
 - The proof of concept is in Python to check the maths quickly; the product will be TypeScript.
+
+## Day 3 — 2026-12-17
+**Hours worked:** 2
+**Shipped today:** Next.js app with strict TypeScript, Tailwind, ESLint and Vitest, and a web job in CI (lint, type-check, test, build). The cost engine ported from Python to typed pure functions, with a Zod-validated price and tier loader. The Describe screen with both the English description and the form, the Review screen with per-field errors, model suggestions and a slide-to-calculate control, and the Results screen: savings waterfall, per-line breakdown, cost-against-quality chart, top 3 options and calculation notes. Saved form state in the browser. 30 tests. Not done: the Vercel deploy, the email and share card on Results, and the AI intake route.
+**Learned:** Asking whether a team already uses caching or batch changes the arithmetic, not just the label. The savings levers now start from today's real bill and still add up to the saving for every combination of ticks. The design's sample numbers did not match the engine: it cached a 600-token prompt that is below OpenAI's 1,024-token minimum, so I built from engine output instead. A fast drag on the slide control released before the page re-rendered and never completed; the position is now tracked outside the render.
+**Stuck on:** Nothing blocking. The Results screen still has no email, share link or "talk to Meterline" card because they need storage that is planned for Day 5.
+**Tomorrow:** The AI intake route with structured output, validation, a timeout, a per-IP rate limit and the $5/day cap reserved before each call, and the tests for its validation.
+
+_Assumptions (2026-12-17):_
+- Today's spend assumes caching and batch only where the visitor ticked them on a line; otherwise it is priced at list price.
+- A form line the visitor does not change is priced as "good enough".
+- Eight inputs per line count towards the "inferred" total: the six typed fields, the task and the quality bar.

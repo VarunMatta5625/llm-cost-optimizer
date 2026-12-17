@@ -37,23 +37,23 @@ Carried over from Day 2:
 - [ ] **[YOU]** Get a domain and verify it in Resend.
 - [ ] **[YOU]** Find the Google Form link; pick a product name.
 - [ ] **[YOU]** Spot-check a few prices against the official pages.
-- [ ] Decide: ask whether caching/batch are already in use; make "good enough" relative to the current model.
+- [x] Ask whether caching/batch are already in use (done: ticks on Review change today's bill).
+- [ ] Decide: make "good enough" relative to the current model instead of fixed.
 
 - [x] Public GitHub repo, push (done 16 Dec).
-- [ ] **[YOU]** Clear the GitHub account billing lock, then re-run CI. It blocks all Actions runs.
-- [ ] Scaffold Next.js + TypeScript (strict), Tailwind, Vitest, ESLint.
-- [ ] `.github/workflows/ci.yml`: lint, type-check, test on push to main (Python version runs green; extend for TypeScript).
+- [x] Scaffold Next.js + TypeScript (strict), Tailwind, Vitest, ESLint.
+- [x] `.github/workflows/ci.yml`: lint, type-check, test on push to main (Python version runs green; extend for TypeScript).
 - [ ] Deploy to Vercel.
 - [ ] MODEL_TIERS.md: benchmark or doc link for every placement, judgment calls noted.
-- [ ] Zod schema for workload lines; typed loader for `data/pricing.json`.
-- [ ] Port engine as pure functions. Lever order:
+- [x] Zod schema for workload lines; typed loader for `data/pricing.json`.
+- [x] Port engine as pure functions. Lever order:
   1. Model change: downgrade **or** routing, whichever saves more (never stack).
   2. Caching on the chosen model (including write cost).
   3. Batch on the delayable share (per-provider stacking rules).
   4. Committed capacity: flat 20% off, labelled assumption, shown separately.
 - [ ] Routing split decided and documented.
-- [ ] Quality requirement respected; top 3 options with price, tier, trade-off, reason.
-- [ ] Tests (5+ on engine), incl. **no double-counting** and already-optimal = zero savings.
+- [x] Quality requirement respected; top 3 options with price, tier, trade-off, reason.
+- [x] Tests (5+ on engine), incl. **no double-counting** and already-optimal = zero savings.
 - [ ] **[YOU]** Interview 1; notes same day.
 
 ## Day 4 — Fri 18 Dec: form + AI intake

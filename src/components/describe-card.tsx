@@ -1,0 +1,77 @@
+"use client";
+
+import { useState } from "react";
+import { DotMark } from "./dot-mark";
+import { MAX_INTAKE_CHARS } from "@/lib/limits";
+
+export function DescribeCard({ aiEnabled }: { aiEnabled: boolean }) {
+  const [text, setText] = useState("");
+  const over = text.length > MAX_INTAKE_CHARS;
+  const empty = text.trim().length === 0;
+  const blocked = !aiEnabled || empty || over;
+
+  return (
+    <section
+      aria-label="Describe your workload"
+      className="flex flex-col gap-4 rounded-[20px] border border-line bg-panel p-5"
+    >
+      <div className="flex flex-col gap-3">
+        <label htmlFor="desc" className="text-[13px] text-muted">
+          One sentence per job is enough. Rough numbers are fine; anything we guess is marked
+          “inferred” for you to check.
+        </label>
+        <textarea
+          id="desc"
+          rows={6}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          aria-invalid={over}
+          aria-describedby="desc-count"
+          placeholder="e.g. A support chatbot on Claude Sonnet 5.5, about 500k conversations a month, ~1,500 tokens in, ~300 out."
+          className={`w-full resize-y rounded-xl border bg-transparent px-4 py-3.5 text-base leading-relaxed text-fg ${
+            over ? "border-bad" : "border-line"
+          }`}
+        />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <span
+            id="desc-count"
+            className={`font-mono text-[13px] ${over ? "text-bad" : "text-faint"}`}
+          >
+            {text.length.toLocaleString("en-US")} / {MAX_INTAKE_CHARS.toLocaleString("en-US")}{" "}
+            characters
+          </span>
+          <button
+            type="button"
+            disabled={blocked}
+            className="inline-flex min-h-11 items-center rounded-xl bg-pri px-[18px] font-medium text-pri-fg disabled:cursor-not-allowed disabled:bg-panel-2 disabled:text-faint"
+          >
+            Estimate savings
+          </button>
+        </div>
+
+        {!aiEnabled && (
+          <div
+            role="alert"
+            className="flex flex-wrap items-center gap-4 rounded-[14px] border border-line bg-bad-bg px-4 py-3.5"
+          >
+            <DotMark />
+            <div className="min-w-0 flex-1 basis-80">
+              <div className="font-semibold">AI intake is off right now.</div>
+              <div className="text-sm text-muted">
+                The form gives the same result. Your numbers are priced by the same code either
+                way.
+              </div>
+            </div>
+          </div>
+        )}
+        {over && (
+          <p role="alert" className="text-sm text-bad">
+            Your description is {(text.length - MAX_INTAKE_CHARS).toLocaleString("en-US")}{" "}
+            characters over the {MAX_INTAKE_CHARS.toLocaleString("en-US")} limit. Shorten it, or
+            put some jobs in the form instead.
+          </p>
+        )}
+      </div>
+    </section>
+  );
+}

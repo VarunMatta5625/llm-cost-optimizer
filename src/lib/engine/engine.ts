@@ -146,6 +146,11 @@ export interface LineResult {
   levers: Levers;
   reason: string;
   savings: number;
+  /** Saving from the option that was not picked, so the screen can say what it left out. */
+  alternatives: {
+    routing: { savings: number; plan: Plan } | null;
+    switching: { savings: number; plan: Plan } | null;
+  };
 }
 
 /** Cost of a plan with only some levers priced in. */
@@ -164,6 +169,7 @@ export function analyseLine(line: Line, catalog: Catalog): LineResult {
   const current = planCost(keep, line, catalog, held);
   const eligible = options(line, catalog);
   const routed = routingPlan(line, catalog);
+  const switchPlan = eligible.find((p) => p.kind === "downgrade") ?? null;
   // Downgrade and routing both change the model, so exactly one plan wins.
   // A plan that costs more than today before any new lever is never recommended,
   // so no lever can go negative.
@@ -190,6 +196,10 @@ export function analyseLine(line: Line, catalog: Catalog): LineResult {
     levers,
     reason: explain(line, plan, catalog),
     savings: current - plan.cost.final,
+    alternatives: {
+      routing: routed ? { savings: current - routed.cost.final, plan: routed } : null,
+      switching: switchPlan ? { savings: current - switchPlan.cost.final, plan: switchPlan } : null,
+    },
   };
 }
 

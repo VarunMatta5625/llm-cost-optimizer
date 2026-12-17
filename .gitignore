@@ -25,3 +25,4 @@ poc/.data/
 *.tsbuildinfo
 next-env.d.ts
 .vercel
+AGENTS.md

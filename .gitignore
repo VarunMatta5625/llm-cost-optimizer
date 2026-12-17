@@ -26,3 +26,4 @@ poc/.data/
 next-env.d.ts
 .vercel
 AGENTS.md
+.neon

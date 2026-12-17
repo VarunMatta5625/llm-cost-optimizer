@@ -19,3 +19,9 @@ __pycache__/
 
 # proof-of-concept local data
 poc/.data/
+
+# next.js extras
+/coverage
+*.tsbuildinfo
+next-env.d.ts
+.vercel

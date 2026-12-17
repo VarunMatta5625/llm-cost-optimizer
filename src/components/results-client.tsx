@@ -10,9 +10,7 @@ import { lineName, validateDraft } from "@/lib/workload";
 import { useDrafts } from "@/lib/workload-store";
 import { Footer, formatChecked } from "./footer";
 import { HowCalculated } from "./results/how-calculated";
-import { LineTable } from "./results/line-table";
-import { Scatter } from "./results/scatter";
-import { TopOptions } from "./results/top-options";
+import { LineCard } from "./results/line-card";
 import { Waterfall } from "./results/waterfall";
 
 /** Inputs a visitor can have guessed per line: the six typed fields, task and quality. */
@@ -41,23 +39,18 @@ export function ResultsClient() {
   }
 
   const { report, ms } = calc;
-  const names = drafts.map(lineName);
   const inferred = drafts.reduce((n, d) => n + (d.confirmed ? 0 : d.inferred.length), 0);
-  const qualityInferred = drafts.map((d) => !d.confirmed && d.inferred.includes("quality"));
   const pct = report.current > 0 ? Math.round((report.savings / report.current) * 100) : 0;
   const worthIt = report.savings >= LOW_SAVINGS;
 
   return (
-    <main className="mx-auto flex max-w-[1120px] flex-col gap-10 px-4 pb-20 pt-10 sm:px-6">
-      <section aria-labelledby="h-top" className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-center gap-x-3.5 gap-y-2 text-[13px] text-muted">
-          <span className="inline-flex items-center gap-1.5"><span aria-hidden="true" className="text-good">✓</span>Calculated by code in {ms < 10 ? ms.toFixed(1) : Math.round(ms)} ms</span>
-          <span aria-hidden="true">·</span>
-          <span>Prices last checked {formatChecked(catalog.checked)}</span>
-          {inferred > 0 && (<><span aria-hidden="true">·</span><Link href="/review" className="text-warn">{inferred} of {drafts.length * INPUTS_PER_LINE} inputs inferred</Link></>)}
-          <span aria-hidden="true">·</span>
-          <Link href="/review" className="text-muted">Edit inputs</Link>
-        </div>
+    <main className="mx-auto flex max-w-[1120px] flex-col gap-10 px-4 pb-20 pt-6 sm:px-6 md:pt-10">
+      <section aria-labelledby="h-top" className="flex flex-col gap-3">
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-muted">
+          <span><span aria-hidden="true" className="text-good">✓</span> Calculated by code in {ms < 10 ? ms.toFixed(1) : Math.round(ms)} ms</span>
+          <span>Prices checked {formatChecked(catalog.checked)}</span>
+          {inferred > 0 && <Link href="/review" className="text-warn">{inferred} of {drafts.length * INPUTS_PER_LINE} inputs inferred. Check them</Link>}
+        </p>
         <h1 id="h-top" className="max-w-[820px] text-[26px] font-semibold leading-tight tracking-[-0.015em] sm:text-[32px]">
           {worthIt ? (
             <>You could save about {usd(report.savings)} a month <span className="text-good">({pct}%)</span> and still meet your quality bar on every line.</>
@@ -67,11 +60,16 @@ export function ResultsClient() {
         </h1>
       </section>
 
-      <Waterfall report={report} names={names} inferred={inferred} inputs={drafts.length * INPUTS_PER_LINE} />
-      <LineTable report={report} names={names} qualityInferred={qualityInferred} />
-      <Scatter report={report} names={names} qualityInferred={qualityInferred} />
-      <TopOptions report={report} names={names} />
-      <HowCalculated inferred={inferred} inputs={drafts.length * INPUTS_PER_LINE} />
+      <Waterfall report={report} />
+
+      <section aria-labelledby="h-lines" className="flex flex-col gap-3">
+        <h2 id="h-lines" className="text-lg font-semibold">Line by line</h2>
+        {report.lines.map((r, i) => (
+          <LineCard key={drafts[i].id} r={r} name={lineName(drafts[i], i)} qualityInferred={!drafts[i].confirmed && drafts[i].inferred.includes("quality")} />
+        ))}
+      </section>
+
+      <HowCalculated />
       <Footer />
     </main>
   );

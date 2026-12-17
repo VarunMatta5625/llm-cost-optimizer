@@ -69,7 +69,7 @@ export function LineEditor({ draft, idPrefix, errors = {}, onChange, showTicks, 
           value={draft.name}
           onChange={(e) => onChange({ name: e.target.value })}
           placeholder="Name this job (optional), e.g. Support chat"
-          className="min-h-11 rounded-[10px] border border-line bg-bg px-3 text-base"
+          className="min-h-12 rounded-xl border border-line bg-bg px-3.5 text-base md:min-h-11 md:rounded-[10px] md:px-3"
         />
       )}
 
@@ -92,7 +92,7 @@ export function LineEditor({ draft, idPrefix, errors = {}, onChange, showTicks, 
                 {inferred && <InferredBadge />}
               </label>
               <div
-                className={`flex min-h-11 items-center gap-2 rounded-[10px] border bg-bg px-3 ${
+                className={`flex min-h-12 items-center gap-2 rounded-xl border bg-bg px-3.5 md:min-h-11 md:rounded-[10px] md:px-3 ${
                   error ? "border-bad" : inferred ? "border-dashed border-warn" : "border-line"
                 }`}
               >
@@ -125,7 +125,7 @@ export function LineEditor({ draft, idPrefix, errors = {}, onChange, showTicks, 
                       key={name}
                       type="button"
                       onClick={() => edit("model", name)}
-                      className="min-h-8 rounded-lg border border-line bg-panel-2 px-2.5 text-[13px]"
+                      className="min-h-11 rounded-lg border border-line bg-panel-2 px-3 text-[13px] md:min-h-8 md:px-2.5"
                     >
                       {name}
                     </button>
@@ -146,7 +146,7 @@ export function LineEditor({ draft, idPrefix, errors = {}, onChange, showTicks, 
               type="button"
               aria-pressed={draft.task === t}
               onClick={() => onChange({ task: t })}
-              className={`min-h-9 rounded-[9px] border px-3 text-[13px] ${
+              className={`min-h-11 rounded-[10px] border px-3.5 text-sm md:min-h-9 md:rounded-[9px] md:px-3 md:text-[13px] ${
                 draft.task === t ? "border-pri bg-pri text-pri-fg" : "border-line"
               }`}
             >
@@ -175,7 +175,7 @@ export function LineEditor({ draft, idPrefix, errors = {}, onChange, showTicks, 
                     inferred: draft.inferred.filter((k) => k !== "quality"),
                   })
                 }
-                className={`flex flex-col items-start gap-0.5 rounded-[10px] border px-3 py-2.5 text-left ${
+                className={`flex min-h-14 flex-col items-start justify-center gap-0.5 rounded-xl border px-3.5 py-3 text-left md:min-h-0 md:rounded-[10px] md:px-3 md:py-2.5 ${
                   on
                     ? `bg-panel-2 ${isInferred("quality") ? "border-dashed border-warn" : "border-fg"}`
                     : "border-line"
@@ -196,26 +196,28 @@ export function LineEditor({ draft, idPrefix, errors = {}, onChange, showTicks, 
       </fieldset>
 
       {showTicks && (
-        <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted">
-          <label className="flex min-h-8 items-center gap-2">
+        <div className="flex flex-col text-sm text-muted md:flex-row md:flex-wrap md:gap-x-6 md:gap-y-2">
+          <div className="flex flex-col rounded-xl border border-line md:contents">
+          <label className="flex min-h-[52px] items-center gap-3 border-b border-line px-3.5 md:min-h-8 md:gap-2 md:border-0 md:px-0">
             <input
               type="checkbox"
               checked={draft.usesCaching}
               onChange={(e) => onChange({ usesCaching: e.target.checked })}
-              className="size-4 accent-[var(--fg)]"
+              className="size-5 accent-[var(--fg)] md:size-4"
             />
             Already using prompt caching
           </label>
-          <label className="flex min-h-8 items-center gap-2">
+          <label className="flex min-h-[52px] items-center gap-3 px-3.5 md:min-h-8 md:gap-2 md:px-0">
             <input
               type="checkbox"
               checked={draft.usesBatch}
               onChange={(e) => onChange({ usesBatch: e.target.checked })}
-              className="size-4 accent-[var(--fg)]"
+              className="size-5 accent-[var(--fg)] md:size-4"
             />
             Already using batch
           </label>
-          <span className="self-center text-[13px] text-faint">
+          </div>
+          <span className="mt-2 text-[13px] text-faint md:mt-0 md:self-center">
             Unticked, we price today&apos;s cost with neither.
           </span>
         </div>

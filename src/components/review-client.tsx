@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { catalog } from "@/lib/engine/catalog";
-import { formatChecked } from "./footer";
 import { LineEditor } from "./line-editor";
 import { SlideToCalculate, type SlideState } from "./slide-to-calculate";
 import { updateDrafts, useDrafts } from "@/lib/workload-store";
@@ -77,7 +76,7 @@ export function ReviewClient() {
   };
 
   return (
-    <main className="mx-auto flex max-w-[960px] flex-col gap-5 px-4 pb-20 pt-10 sm:px-6 sm:pt-12">
+    <main className="mx-auto flex max-w-[960px] flex-col gap-3.5 px-4 pb-20 pt-5 sm:px-6 md:gap-5 md:pt-12">
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div className="flex flex-col gap-1.5">
           <h1 className="text-[28px] font-semibold tracking-[-0.01em]">Check your workload lines</h1>
@@ -128,6 +127,7 @@ export function ReviewClient() {
           const isOpen = d.id === open;
           const bad = Object.keys(checks[i].errors).length;
           const showBad = showErrors && bad > 0;
+          const hasBadge = showBad || d.confirmed || d.inferred.length > 0;
           const badge = showBad ? `${bad} to fix` : d.confirmed ? "Confirmed" : `${d.inferred.length} inferred`;
           const badgeClass = showBad
             ? "bg-bad-bg text-bad"
@@ -141,24 +141,27 @@ export function ReviewClient() {
                 aria-expanded={isOpen}
                 aria-controls={`panel-${d.id}`}
                 onClick={() => setOpenId(isOpen ? null : d.id)}
-                className="flex w-full items-center gap-3.5 px-5 py-4 text-left"
+                className="flex min-h-16 w-full items-center gap-3 px-3.5 py-3.5 text-left md:gap-3.5 md:px-5 md:py-4"
               >
                 <span aria-hidden="true" className={`w-[18px] text-center text-sm ${showBad ? "text-bad" : d.confirmed ? "text-good" : "text-faint"}`}>
                   {showBad ? "✕" : d.confirmed ? "✓" : "○"}
                 </span>
-                <span className="flex min-w-0 flex-1 flex-col">
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="font-medium">{lineName(d, i)}</span>
-                  <span className="truncate font-mono text-[13px] text-muted">{draftMeta(d, catalog)}</span>
+                  <span className="font-mono text-[13px] leading-snug text-muted md:truncate">{draftMeta(d, catalog)}</span>
+                  {hasBadge && (
+                    <span className={`mt-1 self-start rounded-full px-[9px] py-0.5 text-xs font-medium md:hidden ${badgeClass}`}>{badge}</span>
+                  )}
                 </span>
-                {(showBad || d.confirmed || d.inferred.length > 0) && (
-                  <span className={`rounded-full px-[9px] py-[3px] text-[13px] font-medium ${badgeClass}`}>{badge}</span>
+                {hasBadge && (
+                  <span className={`hidden rounded-full px-[9px] py-[3px] text-[13px] font-medium md:inline ${badgeClass}`}>{badge}</span>
                 )}
                 <svg className={`flex-none ${isOpen ? "rotate-180" : ""}`} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                   <path d="M6 9l6 6 6-6" />
                 </svg>
               </button>
               {isOpen && (
-                <div id={`panel-${d.id}`} className="flex flex-col gap-[18px] px-5 pb-5 sm:pl-[50px]">
+                <div id={`panel-${d.id}`} className="flex flex-col gap-4 border-t border-line px-3.5 pb-4 pt-4 md:gap-[18px] md:border-0 md:px-5 md:pb-5 md:pl-[50px] md:pt-1">
                   <LineEditor
                     draft={d}
                     idPrefix={`l${i}`}
@@ -167,10 +170,10 @@ export function ReviewClient() {
                     showTicks
                     showName
                   />
-                  <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-col-reverse gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between">
                     <button
                       type="button"
-                      className="min-h-11 px-3 text-sm text-muted"
+                      className="flex min-h-12 items-center justify-center px-3 text-base text-muted md:min-h-11 md:text-sm"
                       onClick={() => updateDrafts((all) => all.filter((x) => x.id !== d.id))}
                     >
                       Remove line
@@ -178,7 +181,7 @@ export function ReviewClient() {
                     <button
                       type="button"
                       onClick={() => confirm(d.id)}
-                      className="inline-flex min-h-11 items-center gap-2.5 rounded-xl border border-line bg-panel-2 px-4 font-medium"
+                      className="flex min-h-12 items-center justify-center gap-2.5 rounded-xl bg-pri px-4 text-base font-medium text-pri-fg md:min-h-11 md:border md:border-line md:bg-panel-2 md:text-fg"
                     >
                       {d.confirmed ? "Confirmed" : "Looks right"}
                       <kbd aria-hidden="true" className="pointer-coarse:hidden rounded-md border border-line px-[7px] font-mono text-xs text-muted">A</kbd>
@@ -189,12 +192,12 @@ export function ReviewClient() {
             </div>
           );
         })}
-        <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 p-3 md:px-5">
           <button
             type="button"
             onClick={addLine}
             disabled={lines.length >= MAX_LINES}
-            className="inline-flex min-h-11 items-center gap-2 px-3 text-sm disabled:opacity-50"
+            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-line px-3 text-base disabled:opacity-50 md:inline-flex md:min-h-11 md:w-auto md:rounded-none md:border-0 md:text-sm"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
             Add a workload line
@@ -210,28 +213,27 @@ export function ReviewClient() {
         </div>
       </section>
 
-      <section aria-labelledby="calc-h" className="flex flex-col gap-4 rounded-[18px] border border-line bg-panel p-5">
+      <section aria-labelledby="calc-h" className="sticky bottom-0 z-10 -mx-4 -mb-20 mt-2 flex flex-col gap-2.5 border-t border-line bg-panel px-4 pb-4 pt-2.5 md:static md:mx-0 md:mb-0 md:mt-0 md:gap-4 md:rounded-[18px] md:border md:p-5">
         <h2 id="calc-h" className="sr-only">Calculate</h2>
-        <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+        <div className="flex items-baseline justify-center gap-x-2 text-sm md:flex-wrap md:justify-start md:gap-x-5 md:gap-y-2">
           <b className="font-semibold">{plural(lines.length, "line")}</b>
           <span className={inferred > 0 ? "text-warn" : "text-muted"}>
             {lines.length === 0 ? "No values yet" : plural(inferred, "inferred value")}
           </span>
-          <span className="text-muted">Prices checked {formatChecked(catalog.checked)}</span>
-          <span className="flex-[1_1_280px] text-faint sm:text-right">Calculated by code. Nothing here is sent to an AI.</span>
+          <span className="hidden text-faint md:block md:flex-[1_1_280px] md:text-right">Calculated by code. Nothing here is sent to an AI.</span>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex flex-col gap-2.5 md:flex-row md:items-center md:gap-4">
           <SlideToCalculate state={lines.length === 0 ? "disabled" : slide} onComplete={calculate} />
           <button
             type="button"
             onClick={calculate}
             disabled={lines.length === 0}
-            className="inline-flex min-h-11 flex-none items-center rounded-[10px] border border-line px-3.5 text-sm disabled:opacity-50"
+            className="flex min-h-11 w-full flex-none items-center justify-center rounded-xl border border-line px-3.5 text-[15px] disabled:opacity-50 md:inline-flex md:w-auto md:rounded-[10px] md:text-sm"
           >
             Calculate savings
           </button>
         </div>
-        <p role="status" aria-live="polite" className={`text-[13px] ${slide === "error" ? "text-bad" : slide === "success" ? "text-good" : "text-faint"}`}>
+        <p role="status" aria-live="polite" className={`text-center text-xs md:text-left md:text-[13px] ${slide === "idle" && lines.length > 0 ? "hidden md:block" : ""} ${slide === "error" ? "text-bad" : slide === "success" ? "text-good" : "text-faint"}`}>
           {lines.length === 0
             ? "There is nothing to calculate yet: add at least one workload line."
             : slide === "error"

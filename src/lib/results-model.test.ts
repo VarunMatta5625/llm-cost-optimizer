@@ -11,6 +11,7 @@ import {
   topOptions,
   usd,
   waterfallBars,
+  whyText,
 } from "./results-model";
 
 const line = (over: Partial<Line>): Line => ({
@@ -43,7 +44,7 @@ describe("waterfall", () => {
   it("steps add up from today to the optimised total", () => {
     for (const index of [null, 0, 1]) {
       const sel = selection(sample, index);
-      const steps = waterfallBars(sel, index === null ? "all" : "line").filter((b) => b.kind === "step");
+      const steps = waterfallBars(sel).filter((b) => b.kind === "step");
       const total = steps.reduce((t, b) => t + b.amount, 0);
       expect(total).toBeCloseTo(sel.saving);
       expect(sel.current - total).toBeCloseTo(sel.optimised);
@@ -87,5 +88,17 @@ describe("chart data", () => {
     expect(options.filter((o) => o.picked)).toHaveLength(1);
     expect(options[0].picked).toBe(true);
     expect(options[0].tradeOff).toMatch(/points$/);
+  });
+});
+
+describe("why text", () => {
+  it("names the bar and the model that clears it, from the catalog", () => {
+    const [chat, code] = sample.lines;
+    const a = whyText(chat, catalog);
+    expect(a.bar).toBe("good enough, 35 for chat");
+    expect(a.rest).toContain("cheapest model that clears it");
+    const b = whyText(code, catalog);
+    expect(b.bar).toBe("frontier, 55 for code");
+    expect(b.rest).toBe("GPT-6.2 Sol is already the cheapest model that clears it.");
   });
 });

@@ -1,93 +1,53 @@
-"use client";
-
-import { useState } from "react";
-import { catalog } from "@/lib/engine/catalog";
 import type { Report } from "@/lib/engine/engine";
-import {
-  axisLabel, changeText, mainLever, niceMax, pct, selection, textSummary, usd, waterfallBars,
-} from "@/lib/results-model";
-import { SegTabs } from "../seg-tabs";
+import { axisLabel, niceMax, selection, textSummary, usd, waterfallBars } from "@/lib/results-model";
 
-const H = 280;
-const Stat = ({ label, value, sub, tone }: { label: string; value: string; sub: string; tone?: string }) => (
-  <div className="bg-panel px-[18px] py-4">
-    <div className="text-[13px] text-muted">{label}</div>
-    <div className={`font-mono text-[22px] font-semibold ${tone ?? ""}`}>{value}</div>
-    <div className="text-xs text-faint">{sub}</div>
-  </div>
-);
+const H = 260;
 
-export function Waterfall({
-  report, names, inferred, inputs,
-}: { report: Report; names: string[]; inferred: number; inputs: number }) {
-  const [unit, setUnit] = useState<"usd" | "pct">("usd");
-  const [which, setWhich] = useState(-1); // -1 = all lines
-  const index = which < 0 ? null : which;
-  const sel = selection(report, index);
-  const bars = waterfallBars(sel, index === null ? "all" : "line");
-  const money = (n: number) => (unit === "usd" ? usd(n) : `${n < 0 ? "−" : ""}${pct(n, sel.current)}`);
-  const max = unit === "usd" ? niceMax(sel.current) : sel.current;
+export function Waterfall({ report }: { report: Report }) {
+  const sel = selection(report, null);
+  const bars = waterfallBars(sel);
+  const max = niceMax(sel.current);
   const y = (v: number) => `${(v / max) * 100}%`;
-  const ticks = Array.from({ length: 6 }, (_, i) => ({
-    at: (i * max) / 5,
-    label: unit === "usd" ? axisLabel((i * max) / 5) : `${i * 20}%`,
-  }));
-  const changed = report.lines.filter((r) => r.plan.kind !== "keep").length;
-  const caching = report.lines.filter((r) => r.plan.kind === "keep" && r.savings > 0).length;
-  const name = index === null ? "All lines" : names[index];
-  const share = (v: number) => (sel.saving > 0 ? `${(v / sel.saving) * 100}%` : "0%");
-  const items =
-    index === null
-      ? report.lines.map((r, i) => ({
-          name: names[i], change: changeText(r, catalog),
-          lever: mainLever(r.levers) ? `Mostly ${mainLever(r.levers)}` : "No change", value: r.savings,
-        }))
-      : [["Model change", sel.levers.downgrade], ["Routing", sel.levers.routing], ["Caching", sel.levers.caching], ["Batch", sel.levers.batch]].map(
-          ([n, v]) => ({ name: n as string, change: v ? "" : "Not used on this line", lever: "", value: v as number }),
-        );
-  let running = sel.current;
-  const rows = [
-    { step: "Today", change: "", total: money(sel.current) },
-    ...(
-      [["Model change", sel.levers.downgrade], ["Routing", sel.levers.routing], ["Caching", sel.levers.caching], ["Batch", sel.levers.batch]] as const
-    ).map(([step, v]) => ({ step, change: money(-v), total: money((running -= v)) })),
-    { step: "Committed capacity (assumption, not in totals)", change: money(-sel.committed), total: money(sel.optimised - sel.committed) },
-  ];
+  const ticks = Array.from({ length: 6 }, (_, i) => (i * max) / 5);
 
   return (
-    <section aria-labelledby="h-wf" className="flex flex-col gap-[22px] rounded-[20px] border border-line bg-panel p-4 sm:p-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="max-w-[520px]">
-          <h2 id="h-wf" className="text-xl font-semibold">Where the savings come from</h2>
-          <p className="mt-1 text-sm text-muted">Levers applied in order, each on what the one before left, so nothing is counted twice.</p>
-        </div>
-        <div className="flex max-w-full flex-wrap items-center gap-2">
-          <SegTabs label="Units" value={unit} onChange={setUnit} options={[{ id: "usd", label: "$ per month" }, { id: "pct", label: "% of today" }]} />
-          <SegTabs label="Workload line" value={which} onChange={setWhich} options={[{ id: -1, label: "All lines" }, ...names.map((n, i) => ({ id: i, label: n }))]} />
-        </div>
+    <section aria-labelledby="h-wf" className="flex flex-col gap-4">
+      <div>
+        <h2 id="h-wf" className="text-lg font-semibold">Where the savings come from</h2>
+        <p className="mt-1 text-sm text-muted">Each lever applies to what the one before left, so nothing is counted twice.</p>
       </div>
-
-      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-[14px] border border-line bg-line lg:grid-cols-5">
-        <div className="col-span-2 bg-panel px-[18px] py-4">
-          <div className="text-[13px] text-muted">Annual savings</div>
-          <div className="font-mono text-[32px] font-semibold leading-[1.15] tracking-[-0.02em] text-good sm:text-[40px]">{usd(sel.saving * 12)}</div>
-          <div className="font-mono text-[13px] text-faint">{usd(sel.saving)} a month · {usd(sel.current)} → {usd(sel.optimised)}</div>
-        </div>
-        <Stat label="Percent saved" value={`${sel.current > 0 ? Math.round((sel.saving / sel.current) * 100) : 0}%`} sub="of today's spend" />
-        <Stat label="Lines changed" value={index === null ? `${changed + caching} of ${report.lines.length}` : report.lines[index].savings > 0 ? "1 of 1" : "0 of 1"} sub={index === null ? `${changed} switched, ${caching} caching only` : changeText(report.lines[index], catalog).split(";")[0]} />
-        <Stat label="Inputs inferred" value={inferred > 0 ? `${inferred} of ${inputs}` : "None"} sub={inferred > 0 ? "guessed, not stated" : "all stated or confirmed"} tone={inferred > 0 ? "text-warn" : ""} />
-      </div>
-
-      <figure className="m-0 overflow-x-auto" aria-describedby="wf-sum">
-        <div className="flex min-w-[640px] gap-2.5">
-          <div aria-hidden="true" className="relative mt-6 w-14 flex-none" style={{ height: H }}>
+      <figure className="m-0 rounded-2xl border border-line bg-panel p-4 sm:p-6" aria-describedby="wf-sum">
+        {/* Phone: the same numbers as rows, so nothing scrolls sideways. */}
+        <ul aria-hidden="true" className="flex flex-col gap-3.5 md:hidden">
+          {bars.filter((b) => b.kind !== "gap").map((b) => {
+            const pctOf = (v: number) => `${(v / sel.current) * 100}%`;
+            const dash = b.kind === "dash";
+            const zero = b.kind === "step" && b.high - b.low < 1e-9;
+            return (
+              <li key={b.label} className={dash ? "mt-1.5 flex flex-col gap-1.5 rounded-xl border-[1.5px] border-dashed border-line p-3" : "flex flex-col gap-1.5"}>
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="text-sm">{b.label} <span className="text-xs text-faint">{b.note}</span></span>
+                  <span className={`font-mono text-sm ${b.kind === "step" && !zero ? "text-good" : zero ? "text-faint" : ""}`}>{b.kind === "total" ? usd(b.amount) : usd(-b.amount)}</span>
+                </div>
+                <div className="relative h-3 rounded-[3px] bg-panel-2">
+                  <div
+                    className={`absolute inset-y-0 rounded-[3px] ${b.kind === "total" ? "bg-[var(--total)]" : dash ? "border-[1.5px] border-dashed border-muted" : zero ? "bg-muted" : "bg-good"}`}
+                    style={{ left: pctOf(b.low), width: `max(3px, ${pctOf(b.high - b.low)})` }}
+                  />
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="hidden gap-2.5 md:flex md:overflow-x-auto">
+          <div aria-hidden="true" className="relative mt-6 w-12 flex-none" style={{ height: H }}>
             {ticks.map((t) => (
-              <span key={t.at} className="absolute right-2 translate-y-1/2 font-mono text-xs text-faint" style={{ bottom: y(t.at) }}>{t.label}</span>
+              <span key={t} className="absolute right-2 translate-y-1/2 font-mono text-xs text-faint" style={{ bottom: y(t) }}>{axisLabel(t)}</span>
             ))}
           </div>
-          <div className="flex min-w-0 flex-1 flex-col gap-2.5">
+          <div className="flex min-w-[520px] flex-1 flex-col gap-2.5">
             <div aria-hidden="true" className="relative mt-6" style={{ height: H }}>
-              {ticks.map((t) => <span key={t.at} className="absolute inset-x-0 border-t border-line" style={{ bottom: y(t.at) }} />)}
+              {ticks.map((t) => <span key={t} className="absolute inset-x-0 border-t border-line" style={{ bottom: y(t) }} />)}
               <div className="absolute inset-0 grid grid-cols-8 gap-3.5">
                 {bars.map((b, i) => {
                   if (b.kind === "gap") return <div key={i} />;
@@ -101,7 +61,7 @@ export function Waterfall({
                       <div className={`absolute inset-x-[12%] rounded ${fill}`} style={{ bottom: y(b.low), height: zero ? 2 : y(b.high - b.low), minHeight: 2 }} />
                       {b.level !== null && i < 5 && <span className="absolute left-[88%] w-[calc(24%+14px)] border-t border-dashed border-faint" style={{ bottom: y(b.level) }} />}
                       <span className="absolute -inset-x-1.5 text-center font-mono text-xs" style={{ bottom: `calc(${y(b.high)} + 6px)` }}>
-                        {b.kind === "step" ? money(-b.amount) : b.kind === "dash" ? money(-b.amount) : money(b.amount)}
+                        {b.kind === "total" ? usd(b.amount) : usd(-b.amount)}
                       </span>
                     </div>
                   );
@@ -119,35 +79,7 @@ export function Waterfall({
           </div>
         </div>
       </figure>
-      <p id="wf-sum" className="text-[13px] text-muted">{textSummary(sel, name)}</p>
-
-      <div className="flex flex-col border-t border-line">
-        {items.map((it) => (
-          <div key={it.name} className="flex flex-col gap-1.5 border-b border-line py-3">
-            <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-              <span className="min-w-[180px] font-medium">{it.name}</span>
-              <span className="flex-1 text-sm text-muted">{it.change}</span>
-              <span className="text-[13px] text-faint">{it.lever}</span>
-              <span className="min-w-24 text-right font-mono text-good">{money(it.value)}</span>
-            </div>
-            <div aria-hidden="true" className="h-[3px] rounded-sm bg-panel-2"><div className="h-[3px] rounded-sm bg-good" style={{ width: share(it.value) }} /></div>
-          </div>
-        ))}
-      </div>
-
-      <details>
-        <summary className="text-sm text-muted">Show the chart as a table</summary>
-        <div className="mt-3 overflow-x-auto">
-          <table className="w-full min-w-[480px] text-sm">
-            <thead><tr className="text-left text-xs uppercase tracking-wide text-muted"><th scope="col" className="p-3">Step</th><th scope="col" className="p-3 text-right">Change</th><th scope="col" className="p-3 text-right">Running total</th></tr></thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.step} className="border-t border-line"><th scope="row" className="p-3 text-left font-medium">{r.step}</th><td className="p-3 text-right font-mono">{r.change}</td><td className="p-3 text-right font-mono">{r.total}</td></tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </details>
+      <p id="wf-sum" className="text-[13px] text-muted">{textSummary(sel)}</p>
     </section>
   );
 }

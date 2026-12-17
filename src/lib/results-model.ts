@@ -58,16 +58,15 @@ export interface WaterfallBar {
   level: number | null;
 }
 
-export function waterfallBars(sel: Selection, scope: "all" | "line"): WaterfallBar[] {
+export function waterfallBars(sel: Selection): WaterfallBar[] {
   const { current: cur, levers: l, optimised } = sel;
   const after1 = cur - l.downgrade;
   const after2 = after1 - l.routing;
   const after3 = after2 - l.caching;
-  const none = (what: string) => (scope === "all" ? `did not win on any line` : what);
   return [
     { label: "Today", note: "current spend", kind: "total", amount: cur, low: 0, high: cur, level: cur },
-    { label: "Model change", note: l.downgrade > 0 ? "" : none("not used on this line"), kind: "step", amount: l.downgrade, low: after1, high: cur, level: after1 },
-    { label: "Routing", note: l.routing > 0 ? "" : none("did not win on this line"), kind: "step", amount: l.routing, low: after2, high: after1, level: after2 },
+    { label: "Model change", note: l.downgrade > 0 ? "" : "no line switched", kind: "step", amount: l.downgrade, low: after1, high: cur, level: after1 },
+    { label: "Routing", note: l.routing > 0 ? "" : "did not win on any line", kind: "step", amount: l.routing, low: after2, high: after1, level: after2 },
     { label: "Caching", note: l.caching > 0 ? "" : "nothing to cache", kind: "step", amount: l.caching, low: after3, high: after2, level: after3 },
     { label: "Batch", note: l.batch > 0 ? "" : "nothing can wait", kind: "step", amount: l.batch, low: optimised, high: after3, level: null },
     { label: "Optimised", note: "end total", kind: "total", amount: optimised, low: 0, high: optimised, level: null },
@@ -88,9 +87,10 @@ export function axisLabel(v: number): string {
   return v >= 1000 ? `$${+(v / 1000).toFixed(1)}k` : v >= 1 ? `$${+v.toFixed(1)}` : `$${+v.toFixed(2)}`;
 }
 
-export function textSummary(sel: Selection, name: string): string {
+/** The one sentence under the waterfall. It doubles as the chart's text alternative. */
+export function textSummary(sel: Selection): string {
   const l = sel.levers;
-  return `${name}: today ${usd(sel.current)} a month. Model change saves ${usd(l.downgrade)}, routing ${usd(l.routing)}, caching ${usd(l.caching)}, batch ${usd(l.batch)}. Optimised: ${usd(sel.optimised)}. Committed capacity, not included, would save a further ${usd(sel.committed)}.`;
+  return `Today ${usd(sel.current)} a month. Model change saves ${usd(l.downgrade)}, routing ${usd(l.routing)}, caching ${usd(l.caching)}, batch ${usd(l.batch)}, leaving ${usd(sel.optimised)}. The dashed bar is Meterline's flat ${COMMITTED_DISCOUNT * 100}% committed-capacity discount, an assumption kept out of the totals: it would save a further ${usd(sel.committed)}. Real terms depend on volume and contract length.`;
 }
 
 // --------------------------------------------------------------------------- per line
@@ -199,8 +199,6 @@ export interface TopOption {
   picked: boolean;
 }
 
-const dollars = (n: number) => `$${n.toFixed(2)}`;
-
 export function topOptions(r: LineResult, catalog: Catalog): TopOption[] {
   const today = catalog.models[r.line.model];
   const pickedId = r.plan.kind === "routing" ? null : r.plan.parts[0][0];
@@ -216,7 +214,7 @@ export function topOptions(r: LineResult, catalog: Catalog): TopOption[] {
     return {
       name: isToday ? `${m.name} (today)` : m.name,
       provider: m.provider,
-      price: `${dollars(m.input)} / ${dollars(m.output)}`,
+      price: `${m.input.toFixed(2)} / $${m.output.toFixed(2)}`,
       tier: tierLabel(m.score),
       cost: plan.cost.final,
       tradeOff: `${move}${points}${levers}`,
@@ -230,4 +228,24 @@ export function analyseTimed(lines: Line[], catalog: Catalog): { report: Report;
   const started = performance.now();
   const report = analyse(lines, catalog);
   return { report, ms: performance.now() - started };
+}
+
+const QUALITY_LABEL = { frontier: "frontier", good: "good enough", cheapest: "cheapest" } as const;
+
+/** Short reason for a line: the bar it had to clear, and why this setup wins. */
+export function whyText(r: LineResult, catalog: Catalog): { bar: string; rest: string } {
+  const needed = catalog.minScore[r.line.task][r.line.quality];
+  const bar = `${QUALITY_LABEL[r.line.quality]}, ${needed} for ${r.line.task}`;
+  const current = catalog.models[r.line.model];
+  if (r.plan.kind === "downgrade") {
+    const m = catalog.models[r.plan.parts[0][0]];
+    return { bar, rest: `${m.name} scores ${m.score}, the cheapest model that clears it.` };
+  }
+  if (r.plan.kind === "routing") {
+    const small = catalog.models[r.plan.parts[1][0]];
+    return { bar, rest: `Easy requests go to ${small.name} (scores ${small.score}); the rest stay on ${current.name}.` };
+  }
+  if (current.score === null) return { bar, rest: "It has no benchmark score, so no cheaper model can be shown to match it." };
+  if (current.score < needed) return { bar, rest: `${current.name} is below the bar, but every model that clears it costs more.` };
+  return { bar, rest: `${current.name} is already the cheapest model that clears it.` };
 }

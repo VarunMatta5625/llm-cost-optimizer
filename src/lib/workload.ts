@@ -13,8 +13,8 @@ export const FIELD_KEYS = [
   "waitPct",
 ] as const;
 export type FieldKey = (typeof FIELD_KEYS)[number];
-/** Fields that can carry an "inferred" mark: the typed ones, plus the quality bar. */
-export type InferrableKey = FieldKey | "quality";
+/** Fields that can carry an "inferred" mark: the typed ones, plus task and quality bar. */
+export type InferrableKey = FieldKey | "task" | "quality";
 
 export const draftSchema = z.object({
   id: z.string(),
@@ -29,7 +29,7 @@ export const draftSchema = z.object({
   quality: z.enum(QUALITIES),
   usesCaching: z.boolean(),
   usesBatch: z.boolean(),
-  inferred: z.array(z.enum([...FIELD_KEYS, "quality"])),
+  inferred: z.array(z.enum([...FIELD_KEYS, "task", "quality"])),
   confirmed: z.boolean(),
 });
 export type Draft = z.infer<typeof draftSchema>;
@@ -184,7 +184,7 @@ export const TASK_LABEL: Record<Task, string> = {
 export const QUALITY_OPTIONS: ReadonlyArray<{ id: Quality; label: string; sub: string }> = [
   { id: "frontier", label: "Must stay frontier", sub: "Score 50+ (55 for code, agentic)" },
   { id: "good", label: "Good enough", sub: "Chat 35, classification 25, code 40…" },
-  { id: "cheapest", label: "Cheapest", sub: "Lowest price that is scored" },
+  { id: "cheapest", label: "Cheapest", sub: "Lowest price above a low score bar" },
 ];
 
 export function compact(n: number): string {

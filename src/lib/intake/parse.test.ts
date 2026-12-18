@@ -39,6 +39,18 @@ describe("checking the answer against the visitor's own words", () => {
     const [{ line }] = parse(answer(raw({ requests: 6_000_000, task: "classification" })), text);
     expect(line.requests).toBe(200_000);
   });
+  it("never divides a count the visitor wrote, even when a token count is a thirtieth of it", () => {
+    for (const [text, requests] of [["30k chats a month, 1000 tokens in", 30_000], ["60,000 requests a month, 2,000 input tokens", 60_000]] as const) {
+      expect(parse(answer(raw({ requests })), text)[0].line.requests, text).toBe(requests);
+    }
+    // nor an estimate that only matches a token count
+    expect(parse(answer(raw({ requests: 30_000 })), "a chatbot, 1000 tokens in")[0].line.requests).toBe(30_000);
+  });
+  it("marks the task unless the visitor named it", () => {
+    expect(parse(answer(raw()), "GPT-6.2 Sol, 40k requests a month")[0].inferred).toContain("task");
+    expect(parse(answer(raw()), "a support bot on GPT-6.2 Sol")[0].inferred).toContain("task"); // "support bot" does not name one
+    expect(parse(answer(raw()))[0].inferred).not.toContain("task"); // "40k chats" does
+  });
   it("keeps a count the visitor gave per day, and treats it as stated", () => {
     const [{ line, inferred }] = parse(answer(raw({ requests: 150_000 })), "about 5k chats a day on GPT-6.2 Sol");
     expect(line.requests).toBe(150_000);

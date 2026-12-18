@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { catalog } from "./engine/catalog";
-import { draftsSchema, newDraft, resolveModel, suggestModels, validateDraft, type Draft } from "./workload";
+import { draftsFromIntake, draftsSchema, newDraft, resolveModel, suggestModels, validateDraft, type Draft } from "./workload";
 
 const GOOD: Draft = {
   ...newDraft(),
@@ -11,6 +11,14 @@ const GOOD: Draft = {
   repeatPct: "70",
   waitPct: "0",
 };
+
+describe("drafts from intake", () => {
+  it("keeps every inferred mark, task included", () => {
+    const line = { model: "gpt-6.2-sol", requests: 40_000, inputTokens: 3_000, outputTokens: 300, task: "chat", quality: "good", repeatShare: 0.7, delayShare: 0, usesCaching: false, usesBatch: false } as const;
+    const drafts = draftsFromIntake([{ line, inferred: ["task", "outputTokens"] }], catalog);
+    expect(draftsSchema.parse(drafts)[0].inferred).toEqual(["task", "outputTokens"]);
+  });
+});
 
 describe("model matching", () => {
   it("matches by label, name or id, ignoring case and punctuation", () => {

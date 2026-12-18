@@ -31,6 +31,17 @@ export class NoWorkload extends InvalidAnswer {}
 const SCALE: Record<string, number> = { k: 1e3, thousand: 1e3, m: 1e6, million: 1e6, "": 1 };
 const NUMBER = String.raw`(\d+(?:\.\d+)?)\s*(k|m|thousand|million)?(?![\w%])`;
 const PER_MONTH = String.raw`[^.\d]{0,30}?(?:(?:a|per|each) month|monthly|/\s?month)`;
+// "1000 tokens in" or "2000 input tokens" is a size, not a number of requests.
+const NOT_TOKENS = String.raw`(?![^.\d]{0,12}?\btokens?\b)`;
+/** Words that show the visitor named the task themselves. */
+const TASK_WORDS: Record<Line["task"], RegExp> = {
+  chat: /chat/,
+  classification: /classif|extract/,
+  summarisation: /summar/,
+  code: /\bcod(e|ing)\b/,
+  rag: /\brag\b|retrieval/,
+  agentic: /agent/,
+};
 // "nightly job" says when it runs, not that the count is per night.
 const PER_DAY = /\b(?:a|per|each|every) (?:day|night)\b|\bdaily\b/;
 
@@ -59,14 +70,17 @@ function statedFields(description: string, line: Line, catalog: Catalog): Set<In
   if (has(percents, line.delayShare)) stated.add("waitPct");
   if (text.includes(catalog.models[line.model].name.split(" (")[0].toLowerCase())) stated.add("model");
   if (/frontier|good enough|cheapest/.test(text)) stated.add("quality");
+  if (TASK_WORDS[line.task].test(text)) stated.add("task");
   return stated;
 }
 
 /** A count is monthly unless the visitor says per day or per night. Models sometimes multiply anyway. */
 function undoFalseDaily(description: string, line: Line): Line {
   const text = clean(description);
-  const monthly = numbersIn(text, PER_DAY.test(text) ? PER_MONTH : "");
-  return has(monthly, line.requests / 30) ? { ...line, requests: Math.floor(line.requests / 30) } : line;
+  // A count the visitor wrote out is theirs, whatever else in the text happens to divide into it.
+  if (has(numbersIn(text), line.requests)) return line;
+  const counts = numbersIn(text, PER_DAY.test(text) ? PER_MONTH : NOT_TOKENS);
+  return has(counts, line.requests / 30) ? { ...line, requests: Math.floor(line.requests / 30) } : line;
 }
 
 const FIELD_OF: Record<string, InferrableKey> = {
@@ -77,6 +91,7 @@ const FIELD_OF: Record<string, InferrableKey> = {
   repeat_share: "repeatPct",
   delay_share: "waitPct",
   quality: "quality",
+  task: "task",
 };
 
 /** Turn the model's raw text into checked lines, or throw `InvalidAnswer`. */

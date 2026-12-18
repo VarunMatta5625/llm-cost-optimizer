@@ -50,7 +50,7 @@ export function InferredBadge() {
 export interface Fill {
   values: Partial<Record<FieldKey, string>>;
   /** Fields (and task / quality) whose last word has appeared. */
-  done: ReadonlySet<InferrableKey | "task">;
+  done: ReadonlySet<InferrableKey>;
 }
 
 interface Props {
@@ -151,14 +151,17 @@ export function LineEditor({ draft, idPrefix, errors = {}, onChange, showTicks, 
       </div>
 
       <fieldset>
-        <legend className="mb-2 p-0 text-[13px] text-muted">Task type</legend>
+        <legend className="mb-2 flex items-center gap-1.5 p-0 text-[13px] text-muted">
+          Task type
+          {isInferred("task") && <InferredBadge />}
+        </legend>
         <div className="flex flex-wrap gap-1.5">
           {TASKS.map((t) => (
             <button
               key={t}
               type="button"
               aria-pressed={taskOn(t)}
-              onClick={() => onChange({ task: t })}
+              onClick={() => onChange({ task: t, inferred: draft.inferred.filter((k) => k !== "task") })}
               className={`min-h-11 rounded-[10px] border px-3.5 text-sm transition-colors md:min-h-9 md:rounded-[9px] md:px-3 md:text-[13px] ${
                 taskOn(t) ? "border-pri bg-pri text-pri-fg" : "border-line"
               }`}

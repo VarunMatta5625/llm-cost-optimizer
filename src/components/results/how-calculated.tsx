@@ -1,5 +1,6 @@
 import { catalog } from "@/lib/engine/catalog";
 import { CACHE_HIT_RATE } from "@/lib/engine/engine";
+import { REPO_URL } from "@/lib/site";
 
 const pctOf = (n: number) => `${Math.round(n * 100)}%`;
 const TASKS = ["chat", "classification", "summarisation", "rag", "code", "agentic"] as const;
@@ -22,6 +23,25 @@ export function HowCalculated() {
           <div key={t}><dt className="font-medium">{t}</dt><dd className="mt-0.5 text-muted">{d}</dd></div>
         ))}
       </dl>
+      <details className="rounded-xl border border-line bg-panel">
+        <summary className="flex min-h-12 items-center justify-between gap-4 px-4 text-sm font-medium">
+          Sources
+          <svg className="chev flex-none" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+        </summary>
+        <div className="flex flex-col gap-3 px-4 pb-4 text-sm text-muted">
+          <ul className="grid gap-x-6 sm:grid-cols-2">
+            {catalog.sources.map((s) => (
+              <li key={s.provider}>
+                <a className="inline-flex min-h-9 items-center underline" href={s.url} target="_blank" rel="noopener noreferrer">{s.provider} pricing</a>
+              </li>
+            ))}
+          </ul>
+          <p>
+            Every price with its date is in <a className="underline" href={`${REPO_URL}/blob/main/PRICING_SOURCES.md`} target="_blank" rel="noopener noreferrer">PRICING_SOURCES.md</a>, and
+            every quality placement with its benchmark link is in <a className="underline" href={`${REPO_URL}/blob/main/MODEL_TIERS.md`} target="_blank" rel="noopener noreferrer">MODEL_TIERS.md</a>.
+          </p>
+        </div>
+      </details>
     </section>
   );
 }

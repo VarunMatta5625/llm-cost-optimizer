@@ -1,6 +1,6 @@
 import { catalog } from "@/lib/engine/catalog";
 import type { LineResult } from "@/lib/engine/engine";
-import { alternativeNote, pointChange, recommendedName, topOptions, usd, whyText } from "@/lib/results-model";
+import { alternativeNote, pointChange, recommendedName, topOptions, usd, volumeText, whyText } from "@/lib/results-model";
 import { InferredBadge } from "../line-editor";
 import { Scatter } from "./scatter";
 
@@ -17,6 +17,8 @@ export function LineCard({ r, name, qualityInferred }: { r: LineResult; name: st
         <h3 className="text-base font-semibold">{name}</h3>
         <span className="font-mono text-[15px] text-good">{r.savings > 0 ? `saves ${usd(r.savings)}` : "no saving"}</span>
       </div>
+
+      <p className="-mt-2 text-xs text-faint">{volumeText(r.line)}</p>
 
       <div className="grid gap-2 sm:grid-cols-2">
         <div className="rounded-[10px] bg-panel-2 p-3">

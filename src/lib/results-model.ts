@@ -138,6 +138,17 @@ export function mainLever(levers: Levers): string | null {
   return value > 0 ? LEVER_NAME[name] : null;
 }
 
+/** The inputs behind a line, as one readable sentence. */
+export function volumeText(line: LineResult["line"]): string {
+  const n = (v: number) => v.toLocaleString("en-US");
+  return [
+    `${n(line.requests)} requests a month`,
+    `${n(line.inputTokens)} in / ${n(line.outputTokens)} out tokens each`,
+    `${Math.round(line.repeatShare * 100)}% repeated prefix`,
+    `${Math.round(line.delayShare * 100)}% can wait`,
+  ].join(" · ");
+}
+
 /** "A → B", or what changes when the model stays. */
 export function changeText(r: LineResult, catalog: Catalog): string {
   const current = catalog.models[r.line.model].name;

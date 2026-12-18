@@ -9,16 +9,17 @@ const Logo = ({ size }: { size: number }) => (
   </svg>
 );
 
-export function Header({ step }: { step: 1 | 2 | 3 }) {
+/** Without a step (a shared report) the progress trail is left out. */
+export function Header({ step }: { step?: 1 | 2 | 3 }) {
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-bg md:static">
       {/* Phone: one compact row, with the extras in a menu. */}
       <div className="relative flex h-14 items-center gap-2 pl-4 pr-2 md:hidden">
-        <Link href="/" aria-label="Meterline, home" className="flex min-w-0 items-center gap-2 no-underline">
+        <Link href="/" aria-label="LLM Cost Optimizer, home" className="flex min-w-0 items-center gap-2 no-underline">
           <Logo size={20} />
           <span className="truncate text-[15px] font-semibold">LLM Cost Optimizer</span>
         </Link>
-        <span className="ml-auto whitespace-nowrap text-xs text-muted">Step {step} of 3</span>
+        <span className="ml-auto whitespace-nowrap text-xs text-muted">{step ? `Step ${step} of 3` : "Shared report"}</span>
         <details className="group">
           <summary aria-label="Menu" className="flex size-11 items-center justify-center rounded-lg">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
@@ -38,7 +39,7 @@ export function Header({ step }: { step: 1 | 2 | 3 }) {
           <span className="text-muted">LLM Cost Optimizer</span>
         </Link>
         <nav aria-label="Progress" className="flex items-center gap-1.5 text-[13px]">
-          {STEPS.map((name, i) => (
+          {step && STEPS.map((name, i) => (
             <span
               key={name}
               aria-current={i + 1 === step ? "step" : undefined}

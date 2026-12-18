@@ -76,6 +76,8 @@ export interface Catalog {
   minScore: Record<Task, Record<Quality, number>>;
   easyShare: Record<Task, number>;
   checked: string;
+  /** Each provider's official pricing page, for the sources panel. */
+  sources: Array<{ provider: string; url: string }>;
 }
 
 const DEFAULT_CACHE_MIN_TOKENS = 1_024;
@@ -119,6 +121,7 @@ export function buildCatalog(pricingRaw: unknown, tiersRaw: unknown): Catalog {
     minScore: tiers.min_score as Catalog["minScore"],
     easyShare: tiers.easy_share as Catalog["easyShare"],
     checked: pricing.checked,
+    sources: pricing.providers.map((p) => ({ provider: p.name, url: p.pricing_url })),
   };
 }
 

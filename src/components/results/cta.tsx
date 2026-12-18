@@ -1,13 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { ctaBand, usd } from "@/lib/results-model";
+import { ctaBand, QUIET_COPY, usd, type QuietReason } from "@/lib/results-model";
 import { SPEND_BANDS } from "@/lib/lead-options";
 import type { ReportLink } from "./use-report";
 
 const input = "min-h-12 w-full rounded-xl border border-line bg-bg px-3.5 text-base md:min-h-11 md:rounded-[10px] md:px-3";
 
 interface Props {
+  /** Why there is little to save, or null when there is something. */
+  quiet: QuietReason | null;
   /** Monthly saving from the report, in dollars. */
   savings: number;
   /** What the flat committed-capacity discount would take off the optimised bill. */
@@ -22,7 +24,7 @@ interface Props {
  * The one offer on the page, chosen by how much there is to gain. Over $1,000 a month: a call.
  * Otherwise: an email when prices drop, with a plain admission when there is little to save.
  */
-export function ResultsCta({ savings, committedExtra, models, createLink }: Props) {
+export function ResultsCta({ quiet, savings, committedExtra, models, createLink }: Props) {
   const band = ctaBand(savings);
   const call = band === "call";
   const [status, setStatus] = useState<"idle" | "sending" | "done">("idle");
@@ -38,16 +40,16 @@ export function ResultsCta({ savings, committedExtra, models, createLink }: Prop
       done: "Thanks. We will email you to find a time.",
     },
     alerts: {
-      title: "Get told when prices drop for your stack",
-      body: "Providers cut prices often. Leave your email and we will tell you when a change would move this estimate.",
+      title: "Join the price-drop list for your stack",
+      body: "Providers cut prices often. Leave your email to hear if a change would move this estimate. Automatic alerts are not built yet.",
       button: "Tell me when prices drop",
-      done: "Done. We will email you when a price change would move this estimate.",
+      done: "Done. You are on the price-drop list.",
     },
     quiet: {
-      title: "Nothing much to fix today",
-      body: "Your setup is already close to the cheapest that meets your quality bar, so there is no saving to chase. Prices move often, though. Leave your email and we will tell you if a change alters that.",
+      title: "Nothing much to save today",
+      body: `${QUIET_COPY[quiet ?? "small"].yours} Prices move often, though. Leave your email to join the price-drop list. Automatic alerts are not built yet.`,
       button: "Tell me when prices drop",
-      done: "Done. We will email you if a price change alters this.",
+      done: "Done. You are on the price-drop list.",
     },
   }[band];
 

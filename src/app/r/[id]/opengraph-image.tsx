@@ -3,7 +3,7 @@ import { ImageResponse } from "next/og";
 import { catalog } from "@/lib/engine/catalog";
 import { analyse } from "@/lib/engine/engine";
 import { OG_SIZE, OgCard } from "@/lib/og-card";
-import { usd } from "@/lib/results-model";
+import { QUIET_COPY, usd } from "@/lib/results-model";
 import { shareSummary } from "@/lib/share";
 import { loadReport } from "./load";
 
@@ -15,12 +15,12 @@ export default async function Image({ params }: { params: Promise<{ id: string }
   const saved = await loadReport((await params).id);
   if (!saved) notFound();
   const report = analyse(saved.lines, catalog);
-  const { worthIt } = shareSummary(report);
+  const { quiet } = shareSummary(report, catalog);
   const names = [...new Set(saved.lines.map((l) => catalog.models[l.model].name))];
   const models = `Today on ${names.slice(0, 3).join(", ")}${names.length > 3 ? ` +${names.length - 3} more` : ""}`;
 
   return new ImageResponse(
-    worthIt ? (
+    !quiet ? (
       <OgCard
         kicker="Estimated saving on LLM APIs"
         figure={`${usd(report.savings)}/month`}
@@ -28,7 +28,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
         footnote={models}
       />
     ) : (
-      <OgCard kicker="LLM API costs checked" figure="Already efficient" detail={`${usd(report.current)} a month`} footnote={models} />
+      <OgCard kicker="LLM API costs checked" figure={QUIET_COPY[quiet].title} detail={`${usd(report.current)} a month`} footnote={models} />
     ),
     size,
   );

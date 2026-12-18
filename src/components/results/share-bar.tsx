@@ -1,14 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { LOW_SAVINGS } from "@/lib/engine/engine";
-import { usd } from "@/lib/results-model";
+import { usd, type QuietReason } from "@/lib/results-model";
 import type { ReportLink } from "./use-report";
 
 const button = "inline-flex min-h-11 items-center rounded-[10px] border border-line bg-panel px-4 text-sm font-medium no-underline disabled:opacity-60";
 
 /** Turns the estimate into a public link. Nothing is stored until the visitor presses the button. */
-export function ShareBar({ savings, createLink }: { savings: number; createLink: () => Promise<ReportLink> }) {
+export function ShareBar({ savings, quiet, createLink }: { savings: number; quiet: QuietReason | null; createLink: () => Promise<ReportLink> }) {
   const [url, setUrl] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -34,10 +33,11 @@ export function ShareBar({ savings, createLink }: { savings: number; createLink:
     }
   }
 
-  const post =
-    savings >= LOW_SAVINGS
-      ? `We could save about ${usd(savings)} a month on LLM APIs. Check yours:`
-      : "Our LLM setup is already close to the cheapest that meets our quality bar. Check yours:";
+  const post = !quiet
+    ? `We could save about ${usd(savings)} a month on LLM APIs. Check yours:`
+    : quiet === "efficient"
+      ? "Our LLM setup is already close to the cheapest that meets our quality bar. Check yours:"
+      : "We checked our LLM bill and found little to save. Check yours:";
 
   return (
     <div className="flex flex-col gap-2">

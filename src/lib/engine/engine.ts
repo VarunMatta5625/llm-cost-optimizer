@@ -170,17 +170,16 @@ export function analyseLine(line: Line, catalog: Catalog): LineResult {
   const eligible = options(line, catalog);
   const routed = routingPlan(line, catalog);
   const switchPlan = eligible.find((p) => p.kind === "downgrade") ?? null;
-  // Downgrade and routing both change the model, so exactly one plan wins.
-  // A plan that costs more than today before any new lever is never recommended,
-  // so no lever can go negative.
-  const candidates = [keep, ...eligible, ...(routed ? [routed] : [])].filter(
-    (p) => planCost(p, line, catalog, held) <= current + 1e-9,
-  );
+  // Downgrade and routing both change the model, so exactly one plan wins. `keep` never costs
+  // more than today once every lever is in, so neither does the winner.
+  const candidates = [keep, ...eligible, ...(routed ? [routed] : [])];
   const plan = candidates.reduce((best, p) => (comparePlans(p, best) < 0 ? p : best));
 
   // Chain from today's bill: change model, then add caching, then add batch.
-  const afterModel = planCost(plan, line, catalog, held);
-  const afterCaching = planCost(plan, line, catalog, { cache: true, batch: line.usesBatch });
+  // A new model can cost more until its own caching or batch discount applies. The model change is
+  // then credited with nothing and the lever that makes it cheaper gets the saving.
+  const afterModel = Math.min(current, planCost(plan, line, catalog, held));
+  const afterCaching = Math.min(afterModel, planCost(plan, line, catalog, { cache: true, batch: line.usesBatch }));
   const levers: Levers = {
     downgrade: plan.kind === "downgrade" ? current - afterModel : 0,
     routing: plan.kind === "routing" ? current - afterModel : 0,
@@ -224,11 +223,12 @@ export function explain(line: Line, plan: Plan, catalog: Catalog): string {
   return `${model.name} ${score} on the Intelligence Index (bar for ${line.quality} ${line.task}: ${needed}) and costs less after discounts.`;
 }
 
-export type TierLabel = "frontier" | "strong" | "basic" | "unscored";
+export type TierLabel = "frontier" | "good" | "cheapest" | "unscored";
 
-export function tierLabel(score: number | null): TierLabel {
+/** The highest bar a score clears for one task, so a label never claims more than the engine would. */
+export function tierLabel(score: number | null, bars: Record<Quality, number>): TierLabel {
   if (score === null) return "unscored";
-  return score >= 50 ? "frontier" : score >= 25 ? "strong" : "basic";
+  return score >= bars.frontier ? "frontier" : score >= bars.good ? "good" : "cheapest";
 }
 
 export interface Report {

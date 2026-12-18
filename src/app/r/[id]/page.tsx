@@ -10,6 +10,7 @@ import { LineCard } from "@/components/results/line-card";
 import { Waterfall } from "@/components/results/waterfall";
 import { catalog } from "@/lib/engine/catalog";
 import { analyse } from "@/lib/engine/engine";
+import { barStatus, QUIET_COPY } from "@/lib/results-model";
 import { shareSummary } from "@/lib/share";
 import { TASK_LABEL } from "@/lib/workload";
 import { loadReport } from "./load";
@@ -17,7 +18,7 @@ import { loadReport } from "./load";
 export async function generateMetadata({ params }: PageProps<"/r/[id]">): Promise<Metadata> {
   const report = await loadReport((await params).id);
   if (!report) return { title: "Report not found | Meterline", robots: { index: false } };
-  const { headline, detail } = shareSummary(analyse(report.lines, catalog));
+  const { headline, detail } = shareSummary(analyse(report.lines, catalog), catalog);
   return {
     title: `${headline} | Meterline`,
     description: detail,
@@ -43,7 +44,12 @@ async function SharedReport({ id }: { id: string }) {
   const saved = await loadReport(id);
   if (!saved) notFound();
   const report = analyse(saved.lines, catalog);
-  const { worthIt } = shareSummary(report);
+  const { quiet } = shareSummary(report, catalog);
+  const claim = {
+    all: " and still meet its quality bar.",
+    routed: ", sending only easy requests below its quality bar.",
+    no: ".",
+  }[barStatus(report, catalog)];
 
   return (
     <main className="mx-auto flex max-w-[1120px] flex-col gap-10 px-4 pb-20 pt-6 sm:px-6 md:pt-10">
@@ -53,9 +59,7 @@ async function SharedReport({ id }: { id: string }) {
           {saved.pricingChecked !== catalog.checked && ` (made with prices from ${formatChecked(saved.pricingChecked)}, so figures may differ)`}
         </p>
         <h1 id="h-top" className="max-w-[820px] text-[26px] font-semibold leading-tight tracking-[-0.015em] sm:text-[32px]">
-          {worthIt
-            ? "This team could cut its LLM bill and still meet its quality bar."
-            : "This setup is already close to the cheapest that meets its quality bar."}
+          {quiet ? QUIET_COPY[quiet].theirs : `This team could cut its LLM bill${claim}`}
         </h1>
         <HeadlineStats current={report.current} optimised={report.optimised} />
       </section>

@@ -59,6 +59,16 @@ class CostEngine(unittest.TestCase):
         old = opt.monthly_cost(CATALOG.models[line.model], line, line.requests)
         self.assertLess(result.levers["caching"], old.list_price - old.cached)
 
+    def test_model_cheaper_only_once_its_caching_applies_is_recommended(self):
+        line = replace(BASE, model="gemini-4-hydrogen", task="code", requests=200_000,
+                       input_tokens=3_000, output_tokens=300, repeat_share=0.7)
+        result = opt.analyse_line(line, CATALOG)
+        self.assertNotEqual("gemini-4-hydrogen", result.plan.parts[0][0])
+        self.assertGreater(result.savings, 0)
+        self.assertEqual(0, result.levers["downgrade"])
+        self.assertAlmostEqual(result.savings, result.levers["caching"])
+        self.assertGreaterEqual(min(result.levers.values()), -1e-9)
+
     def test_committed_discount_applies_to_what_is_left(self):
         report = opt.analyse([BASE], CATALOG)
         self.assertAlmostEqual(report.committed_extra, report.optimised * 0.2)

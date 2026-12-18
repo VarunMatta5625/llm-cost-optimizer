@@ -116,6 +116,31 @@ describe("levers", () => {
     }
   });
 
+  it("picks a model that is cheaper only once its own caching applies", () => {
+    const line: Line = { ...BASE, model: "gemini-4-hydrogen", task: "code", requests: 200_000, inputTokens: 3_000, outputTokens: 300, repeatShare: 0.7 };
+    const r = analyseLine(line, catalog);
+    expect(r.plan.parts[0][0]).not.toBe(line.model);
+    expect(r.savings).toBeGreaterThan(0);
+    expect(r.levers.downgrade).toBe(0);
+    expect(r.levers.caching).toBeCloseTo(r.savings);
+  });
+
+  it("keeps levers sound across every model, task and quality bar", () => {
+    for (const model of Object.keys(catalog.models)) {
+      for (const task of TASKS) {
+        for (const quality of QUALITIES) {
+          const r = analyseLine({ ...BASE, model, task, quality, requests: 200_000, inputTokens: 3_000, outputTokens: 300, repeatShare: 0.7, delayShare: 0.3 }, catalog);
+          const values = Object.values(r.levers);
+          const at = `${model} ${task} ${quality}`;
+          expect(Math.min(...values), at).toBeGreaterThanOrEqual(-1e-9);
+          expect(values.reduce((a, b) => a + b, 0), at).toBeCloseTo(r.savings);
+          // nothing eligible may be cheaper than what is recommended
+          for (const p of r.top) expect(r.plan.cost.final, at).toBeLessThanOrEqual(p.cost.final + 1e-9);
+        }
+      }
+    }
+  });
+
   it("applies the committed discount to what is left, outside the totals", () => {
     const report = analyse([BASE], catalog);
     expect(report.committedExtra).toBeCloseTo(report.optimised * COMMITTED_DISCOUNT);

@@ -3,6 +3,7 @@ import {
   COMMITTED_DISCOUNT,
   HIGH_SAVINGS,
   LOW_SAVINGS,
+  meets,
   tierLabel,
   type Levers,
   type LineResult,
@@ -138,6 +139,47 @@ export function mainLever(levers: Levers): string | null {
   return value > 0 ? LEVER_NAME[name] : null;
 }
 
+/**
+ * What the page may claim about quality: every recommended model clears its line's bar ("all"), only
+ * the routed easy requests go below it ("routed"), or some line already sits below it ("no").
+ */
+export function barStatus(report: Report, catalog: Catalog): "all" | "routed" | "no" {
+  const clears = (r: LineResult, id: string) => meets(catalog.models[id], r.line.task, r.line.quality, catalog);
+  if (report.lines.every((r) => r.plan.parts.every(([id]) => clears(r, id)))) return "all";
+  return report.lines.every((r) => clears(r, r.plan.parts[0][0])) ? "routed" : "no";
+}
+
+/** A saving under this share of today's bill means the setup really is efficient. */
+const EFFICIENT_SHARE = 0.1;
+
+/** Why a saving under LOW_SAVINGS is small: nothing to fix, a tiny bill, or a line already below its bar. */
+export type QuietReason = "efficient" | "small" | "belowBar";
+
+export function quietReason(report: Report, catalog: Catalog): QuietReason | null {
+  if (report.savings >= LOW_SAVINGS) return null;
+  if (barStatus(report, catalog) === "no") return "belowBar";
+  return report.savings < report.current * EFFICIENT_SHARE ? "efficient" : "small";
+}
+
+/** One set of words for each reason, so no screen, image or email claims more than is true. */
+export const QUIET_COPY: Record<QuietReason, { yours: string; theirs: string; title: string }> = {
+  efficient: {
+    yours: "Your setup is already close to the cheapest that meets your quality bar.",
+    theirs: "This setup is already close to the cheapest that meets its quality bar.",
+    title: "Already efficient",
+  },
+  small: {
+    yours: "Your bill is small, so there is little to save.",
+    theirs: "This bill is small, so there is little to save.",
+    title: "Little to save",
+  },
+  belowBar: {
+    yours: "There is little to save, and at least one line uses a model not shown to meet the quality bar you asked for.",
+    theirs: "There is little to save, and at least one line uses a model not shown to meet its quality bar.",
+    title: "Little to save",
+  },
+};
+
 /** The inputs behind a line, as one readable sentence. */
 export function volumeText(line: LineResult["line"]): string {
   const n = (v: number) => v.toLocaleString("en-US");
@@ -255,7 +297,7 @@ export function topOptions(r: LineResult, catalog: Catalog): TopOption[] {
       name: isToday ? `${m.name} (today)` : m.name,
       provider: m.provider,
       price: `${m.input.toFixed(2)} / $${m.output.toFixed(2)}`,
-      tier: tierLabel(m.score),
+      tier: tierLabel(m.score, catalog.minScore[r.line.task]),
       cost: plan.cost.final,
       tradeOff: `${move}${points}${levers}`,
       picked: m.id === pickedId,

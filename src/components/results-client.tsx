@@ -5,9 +5,9 @@ import { useMemo, useRef } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { catalog } from "@/lib/engine/catalog";
-import { analyse, LOW_SAVINGS } from "@/lib/engine/engine";
+import { analyse } from "@/lib/engine/engine";
 import type { Line } from "@/lib/engine/line";
-import { usd } from "@/lib/results-model";
+import { barStatus, QUIET_COPY, quietReason, usd } from "@/lib/results-model";
 import { prefersReducedMotion } from "@/lib/motion";
 import { lineName, validateDraft } from "@/lib/workload";
 import { useDrafts } from "@/lib/workload-store";
@@ -78,7 +78,12 @@ export function ResultsClient() {
   const report = calc;
   const inferred = drafts.reduce((n, d) => n + (d.confirmed ? 0 : d.inferred.length), 0);
   const pct = report.current > 0 ? Math.round((report.savings / report.current) * 100) : 0;
-  const worthIt = report.savings >= LOW_SAVINGS;
+  const quiet = quietReason(report, catalog);
+  const claim = {
+    all: ", and still meet your quality bar on every line.",
+    routed: ", keeping your quality bar for all but the easy requests routed to a smaller model.",
+    no: ".",
+  }[barStatus(report, catalog)];
 
   return (
     <main ref={page} className="mx-auto flex max-w-[1120px] flex-col gap-10 px-4 pb-20 pt-6 sm:px-6 md:pt-10">
@@ -88,14 +93,14 @@ export function ResultsClient() {
           {inferred > 0 && <Link href="/review" className="text-warn">{inferred} of {drafts.length * INPUTS_PER_LINE} inputs inferred. Check them</Link>}
         </p>
         <h1 id="h-top" data-bam="headline" className="max-w-[820px] text-[26px] font-semibold leading-tight tracking-[-0.015em] sm:text-[32px]">
-          {worthIt ? (
-            <>You could save about <span aria-hidden="true" className="inline-grid tabular-nums"><span className="invisible [grid-area:1/1]">{usd(report.savings)}</span><span data-count={Math.round(report.savings)} className="text-right [grid-area:1/1]">{usd(report.savings)}</span></span><span className="sr-only">{usd(report.savings)}</span> a month, {usd(report.savings * 12)} a year <span className="text-good">({pct}%)</span>, and still meet your quality bar on every line.</>
+          {!quiet ? (
+            <>You could save about <span aria-hidden="true" className="inline-grid tabular-nums"><span className="invisible [grid-area:1/1]">{usd(report.savings)}</span><span data-count={Math.round(report.savings)} className="text-right [grid-area:1/1]">{usd(report.savings)}</span></span><span className="sr-only">{usd(report.savings)}</span> a month, {usd(report.savings * 12)} a year <span className="text-good">({pct}%)</span>{claim}</>
           ) : (
-            "Your setup is already close to the cheapest that meets your quality bar."
+            QUIET_COPY[quiet].yours
           )}
         </h1>
         <HeadlineStats current={report.current} optimised={report.optimised} />
-        <ShareBar savings={report.savings} createLink={createLink} />
+        <ShareBar savings={report.savings} quiet={quiet} createLink={createLink} />
       </section>
 
       <Waterfall report={report} />
@@ -107,7 +112,7 @@ export function ResultsClient() {
         ))}
       </section>
 
-      <ResultsCta savings={report.savings} committedExtra={report.committedExtra} models={report.lines.map((r) => r.line.model)} createLink={createLink} />
+      <ResultsCta quiet={quiet} savings={report.savings} committedExtra={report.committedExtra} models={report.lines.map((r) => r.line.model)} createLink={createLink} />
 
       <HowCalculated />
       <Footer />

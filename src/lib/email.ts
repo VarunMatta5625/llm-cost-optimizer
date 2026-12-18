@@ -1,10 +1,10 @@
 import { createHash } from "node:crypto";
 import { allowHit, ipKey } from "./abuse";
 import { catalog } from "./engine/catalog";
-import { analyse, LOW_SAVINGS } from "./engine/engine";
+import { analyse } from "./engine/engine";
 import { EMAIL_DAILY_LIMIT, EMAIL_PER_ADDRESS_LIMIT, EMAIL_TIMEOUT_MS, EMAIL_WINDOW_SECONDS } from "./limits";
 import { getReport } from "./reports";
-import { usd } from "./results-model";
+import { QUIET_COPY, quietReason, usd } from "./results-model";
 import { SITE_URL } from "./site";
 
 export interface EmailDeps {
@@ -30,11 +30,12 @@ export async function emailReport(reportId: string, to: string, deps: EmailDeps 
     if (!(await deps.allowHit(ipKey("mail", to), EMAIL_PER_ADDRESS_LIMIT, EMAIL_WINDOW_SECONDS))) return false;
     if (!(await deps.allowHit("mail:all", EMAIL_DAILY_LIMIT, EMAIL_WINDOW_SECONDS))) return false;
 
-    const { savings } = analyse(report.lines, catalog);
-    const figure =
-      savings >= LOW_SAVINGS
-        ? `We estimate you could save about ${usd(savings)} a month (${usd(savings * 12)} a year).`
-        : "Your setup is already close to the cheapest that meets your quality bar.";
+    const result = analyse(report.lines, catalog);
+    const { savings } = result;
+    const quiet = quietReason(result, catalog);
+    const figure = quiet
+      ? QUIET_COPY[quiet].yours
+      : `We estimate you could save about ${usd(savings)} a month (${usd(savings * 12)} a year).`;
     const url = `${SITE_URL}/r/${reportId}`;
     const text = `${figure}\n\nYour report: ${url}\n\nThe estimate uses public list prices and one general benchmark, so test a cheaper model on your own task before switching.\n\nMeterline`;
 

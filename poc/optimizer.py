@@ -250,16 +250,19 @@ def analyse_line(line: Line, catalog: Catalog) -> LineResult:
     routed = routing_plan(line, catalog)
     if routed:
         candidates.append(routed)
-    # Downgrade and routing both change the model, so exactly one plan wins.
-    # A dearer list price is never recommended, so no lever can go negative.
-    candidates = [p for p in candidates if p.cost.list_price <= current + 1e-9]
+    # Downgrade and routing both change the model, so exactly one plan wins. `keep` never costs
+    # more than today once every lever is in, so neither does the winner.
     plan = min(candidates, key=lambda p: (p.cost.final, p.kind != "keep"))
 
+    # A new model can cost more until its own caching applies. The model change is then credited
+    # with nothing and the lever that makes it cheaper gets the saving.
+    after_model = min(current, plan.cost.list_price)
+    after_caching = min(after_model, plan.cost.cached)
     levers = {"downgrade": 0.0, "routing": 0.0,
-              "caching": plan.cost.list_price - plan.cost.cached,
-              "batch": plan.cost.cached - plan.cost.final}
+              "caching": after_model - after_caching,
+              "batch": after_caching - plan.cost.final}
     if plan.kind != "keep":
-        levers[plan.kind] = current - plan.cost.list_price
+        levers[plan.kind] = current - after_model
     return LineResult(line, current, plan, eligible[:3], levers, explain(line, plan, catalog))
 
 
@@ -286,10 +289,13 @@ def explain(line: Line, plan: Plan, catalog: Catalog) -> str:
             f"{line.task}: {needed}) and costs less after discounts.")
 
 
-def tier_label(score: int | None) -> str:
+def tier_label(score: int | None, bars: dict[str, int]) -> str:
+    """The highest bar a score clears for one task, so a label never claims more than the engine."""
     if score is None:
         return "unscored"
-    return "frontier" if score >= 50 else "strong" if score >= 25 else "basic"
+    if score >= bars["frontier"]:
+        return "frontier"
+    return "good" if score >= bars["good"] else "cheapest"
 
 
 @dataclass(frozen=True)
@@ -600,8 +606,9 @@ def render(report: Report, catalog: Catalog) -> str:
                     trade = f"{switch}; quality not benchmarked, test first"
                 else:
                     trade = f"{switch}; {model.score - current.score:+d} benchmark points"
+            tier = tier_label(model.score, catalog.min_score[result.line.task])
             out.append(f"    {model.name:<28} ${model.input}/${model.output} per 1M  "
-                       f"{tier_label(model.score):<8} {money(plan.cost.final):>10}  {trade}")
+                       f"{tier:<8} {money(plan.cost.final):>10}  {trade}")
     out += ["", "Savings by lever (model change, then caching, then batch):"]
     biggest = max([*report.levers.values(), 1e-9])
     for name, value in report.levers.items():

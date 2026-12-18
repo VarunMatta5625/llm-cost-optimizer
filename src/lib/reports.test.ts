@@ -81,11 +81,11 @@ live("reports against the database", () => {
 
 describe("share summary", () => {
   it("states the saving, and says plainly when there is little to save", () => {
-    const big = shareSummary(analyse([{ ...line, requests: 4_000_000, usesCaching: false, usesBatch: false }], catalog));
-    expect(big.worthIt).toBe(true);
+    const big = shareSummary(analyse([{ ...line, requests: 4_000_000, usesCaching: false, usesBatch: false }], catalog), catalog);
+    expect(big.quiet).toBeNull();
     expect(big.headline).toMatch(/^Save \$[\d,]+ a month/);
-    const small = shareSummary(analyse([{ ...line, requests: 10, usesCaching: false, usesBatch: false }], catalog));
-    expect(small.worthIt).toBe(false);
-    expect(small.headline).not.toMatch(/Save \$/);
+    const small = shareSummary(analyse([{ ...line, requests: 10, usesCaching: false, usesBatch: false }], catalog), catalog);
+    expect(small.quiet).toBe("small");
+    expect(small.headline).not.toMatch(/Save \$|efficient/i);
   });
 });

@@ -4,6 +4,8 @@ import { analyse } from "./engine/engine";
 import type { Line } from "./engine/line";
 import {
   alternativeNote,
+  barStatus,
+  quietReason,
   ctaBand,
   niceMax,
   recommendedName,
@@ -126,5 +128,37 @@ describe("call to action band", () => {
     expect(ctaBand(49.99)).toBe("quiet");
     expect(ctaBand(0)).toBe("quiet");
     expect(ctaBand(50)).toBe("alerts");
+  });
+});
+
+describe("quality claims", () => {
+  const status = (over: Partial<Line>) => barStatus(analyse([line(over)], catalog), catalog);
+  it("claims every line meets its bar only when the recommended models do", () => {
+    expect(status({})).toBe("all");
+    // already below the frontier bar, and every model that clears it costs more
+    expect(status({ model: "claude-haiku-5-5", quality: "frontier" })).toBe("no");
+  });
+  it("never labels a model frontier below the task's own bar", () => {
+    const agentic = analyse([line({ task: "agentic", quality: "good" })], catalog).lines[0];
+    for (const o of topOptions(agentic, catalog)) {
+      const model = Object.values(catalog.models).find((m) => o.name.startsWith(m.name))!;
+      if (o.tier === "frontier") expect(model.score).toBeGreaterThanOrEqual(catalog.minScore.agentic.frontier);
+    }
+  });
+});
+
+describe("why there is little to save", () => {
+  const reason = (over: Partial<Line>) => quietReason(analyse([line(over)], catalog), catalog);
+  it("calls a tiny bill small, not efficient, when most of it could go", () => {
+    expect(reason({ model: "gpt-6.2-sol", requests: 500, inputTokens: 500, outputTokens: 100, repeatShare: 0 })).toBe("small");
+  });
+  it("says a line is below its bar instead of claiming it meets it", () => {
+    expect(reason({ model: "claude-haiku-5-5", quality: "frontier", requests: 500 })).toBe("belowBar");
+  });
+  it("calls the cheapest eligible setup efficient, and says nothing when there is a real saving", () => {
+    const small = { task: "classification", quality: "cheapest", requests: 500, repeatShare: 0, delayShare: 0 } as const;
+    const cheapest = analyse([line(small)], catalog).lines[0].plan.parts[0][0];
+    expect(reason({ ...small, model: cheapest })).toBe("efficient");
+    expect(reason({})).toBeNull();
   });
 });

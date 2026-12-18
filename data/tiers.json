@@ -67,5 +67,13 @@
     "code": 0.3,
     "rag": 0.5,
     "agentic": 0.2
+  },
+  "easy_share_why": {
+    "chat": "most turns are short, routine questions, and a minority need real reasoning",
+    "classification": "fixed labels and short structured output, with few ambiguous cases",
+    "summarisation": "length and stakes vary widely, so half is assumed",
+    "code": "mistakes are costly and context is long, so only boilerplate and small edits are handed off",
+    "rag": "a lookup answered by one retrieved passage is easy, but combining several is not",
+    "agentic": "a wrong step carries into every later step, so few calls are safe to hand off"
   }
 }

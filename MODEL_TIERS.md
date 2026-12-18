@@ -7,6 +7,8 @@ Generated from `data/tiers.json` by `python3 poc/optimizer.py --docs`.
 
 Minimum score: frontier 50, good 35, cheapest 10. Easy share for routing: 60%.
 
+Why that share (an assumption): most turns are short, routine questions, and a minority need real reasoning.
+
 | Model | Score | Highest bar met | Source |
 |---|---|---|---|
 | Claude Fable 5.2 | 65 | frontier | [Artificial Analysis](https://artificialanalysis.ai/models/claude-fable-5-2) |
@@ -36,6 +38,8 @@ Minimum score: frontier 50, good 35, cheapest 10. Easy share for routing: 60%.
 ## classification
 
 Minimum score: frontier 50, good 25, cheapest 0. Easy share for routing: 80%.
+
+Why that share (an assumption): fixed labels and short structured output, with few ambiguous cases.
 
 | Model | Score | Highest bar met | Source |
 |---|---|---|---|
@@ -67,6 +71,8 @@ Minimum score: frontier 50, good 25, cheapest 0. Easy share for routing: 80%.
 
 Minimum score: frontier 50, good 25, cheapest 10. Easy share for routing: 50%.
 
+Why that share (an assumption): length and stakes vary widely, so half is assumed.
+
 | Model | Score | Highest bar met | Source |
 |---|---|---|---|
 | Claude Fable 5.2 | 65 | frontier | [Artificial Analysis](https://artificialanalysis.ai/models/claude-fable-5-2) |
@@ -96,6 +102,8 @@ Minimum score: frontier 50, good 25, cheapest 10. Easy share for routing: 50%.
 ## code
 
 Minimum score: frontier 55, good 40, cheapest 25. Easy share for routing: 30%.
+
+Why that share (an assumption): mistakes are costly and context is long, so only boilerplate and small edits are handed off.
 
 | Model | Score | Highest bar met | Source |
 |---|---|---|---|
@@ -127,6 +135,8 @@ Minimum score: frontier 55, good 40, cheapest 25. Easy share for routing: 30%.
 
 Minimum score: frontier 50, good 30, cheapest 20. Easy share for routing: 50%.
 
+Why that share (an assumption): a lookup answered by one retrieved passage is easy, but combining several is not.
+
 | Model | Score | Highest bar met | Source |
 |---|---|---|---|
 | Claude Fable 5.2 | 65 | frontier | [Artificial Analysis](https://artificialanalysis.ai/models/claude-fable-5-2) |
@@ -156,6 +166,8 @@ Minimum score: frontier 50, good 30, cheapest 20. Easy share for routing: 50%.
 ## agentic
 
 Minimum score: frontier 55, good 45, cheapest 35. Easy share for routing: 20%.
+
+Why that share (an assumption): a wrong step carries into every later step, so few calls are safe to hand off.
 
 | Model | Score | Highest bar met | Source |
 |---|---|---|---|

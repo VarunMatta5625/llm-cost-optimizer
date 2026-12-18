@@ -848,6 +848,7 @@ def write_docs(root: Path = ROOT) -> None:
                 f"Minimum score: frontier {bar['frontier']}, good {bar['good']}, "
                 f"cheapest {bar['cheapest']}. Easy share for routing: "
                 f"{tiers['easy_share'][task]:.0%}.", "",
+                f"Why that share (an assumption): {tiers['easy_share_why'][task]}.", "",
                 "| Model | Score | Highest bar met | Source |", "|---|---|---|---|"]
         for m in sorted(catalog.models.values(), key=lambda m: -(m.score or -1)):
             met = next((q for q in QUALITIES if meets(m, task, q, catalog)), "none")

@@ -9,10 +9,11 @@ const name = (t: string) => (t === "rag" ? "RAG" : t);
 export function HowCalculated() {
   const bars = catalog.minScore;
   const items: Array<[string, string]> = [
+    ["Order, and why", "Model change or routing first, because caching a model you are about to replace is not a real saving. Then caching, then batch, which on some providers does not stack with the cache discount, so it counts only what it adds. Committed capacity comes last, on whatever is left to pay."],
     ["Prices and today's cost", "USD list prices from each provider's official pricing page, checked by hand. Today's cost assumes no caching and no batch unless you ticked them on a line."],
     ["Quality", `Frontier: ${bars.chat.frontier}+ (${bars.code.frontier} for code and agentic). Good enough: ${TASKS.map((t) => `${name(t)} ${bars[t].good}`).join(", ")}. Unscored models are never recommended.`],
     ["Caching", `A fixed ${pctOf(CACHE_HIT_RATE)} hit rate on the repeated prefix, at the chosen model's cached-input price. The other ${pctOf(1 - CACHE_HIT_RATE)} pays the cache-write price where one is charged.`],
-    ["Routing", `The easy share goes to the cheapest scored model, by task: ${TASKS.map((t) => `${name(t)} ${pctOf(catalog.easyShare[t])}`).join(", ")}. Never used on frontier lines.`],
+    ["Routing", `The easy share goes to the cheapest scored model, by task: ${TASKS.map((t) => `${name(t)} ${pctOf(catalog.easyShare[t])}`).join(", ")}. Never used on frontier lines. These shares are our assumptions: short, structured jobs are given more, and code and multi-step work less, because mistakes there cost more.`],
     ["Batch", "The share you said can wait 24 hours, at each provider's batch price."],
   ];
   return (

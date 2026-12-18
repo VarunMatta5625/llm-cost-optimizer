@@ -89,7 +89,7 @@ export function ResultsClient() {
         </p>
         <h1 id="h-top" data-bam="headline" className="max-w-[820px] text-[26px] font-semibold leading-tight tracking-[-0.015em] sm:text-[32px]">
           {worthIt ? (
-            <>You could save about <span data-count={Math.round(report.savings)} aria-hidden="true">{usd(report.savings)}</span><span className="sr-only">{usd(report.savings)}</span> a month, {usd(report.savings * 12)} a year <span className="text-good">({pct}%)</span>, and still meet your quality bar on every line.</>
+            <>You could save about <span aria-hidden="true" className="inline-grid tabular-nums"><span className="invisible [grid-area:1/1]">{usd(report.savings)}</span><span data-count={Math.round(report.savings)} className="text-right [grid-area:1/1]">{usd(report.savings)}</span></span><span className="sr-only">{usd(report.savings)}</span> a month, {usd(report.savings * 12)} a year <span className="text-good">({pct}%)</span>, and still meet your quality bar on every line.</>
           ) : (
             "Your setup is already close to the cheapest that meets your quality bar."
           )}

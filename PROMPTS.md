@@ -4,7 +4,7 @@ The LLM is used in one place only: turning a plain-English description into work
 Costs and recommendations are plain code. Source of truth: `src/lib/intake/prompt.ts` (prompt and schema) and `src/lib/intake/parse.ts` (validation). The prompt text below is the same one the prototype in `poc/optimizer.py` used.
 
 Model: `gemini-3.5-flash-lite` (configurable with `LLM_MODEL`). Run against the live API on 2026-12-16 (prototype)
-and 2026-12-17 (the web route, running locally; intake is still off on the live site). Limits: 2,000 input characters, 2,048 output tokens, 15 s timeout,
+and 2026-12-17 (the web route, locally). Intake is on at the live site: on 2026-12-18 the brief's example ("40k chats a month ... a nightly job that tags 200k tickets") came back in 8.4 s as two lines, the 200k not multiplied by 30, the nightly job fully delayable, and model and quality marked inferred. Limits: 2,000 input characters, 2,048 output tokens, 15 s timeout,
 5 calls per visitor per hour, $5 a day for the whole key.
 
 ## Intake prompt

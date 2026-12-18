@@ -38,7 +38,7 @@ Meterline buys committed capacity, so it sees provider price changes and contrac
 - 500 visitors.
 - 175 completed reports (35% of visitors get to Results).
 - 45 reports showing more than $1,000 a month in savings (about 25%).
-- 15 email signups, and 4 to 5 call requests (about 10% of the 45).
+- 15 email signups, and 5 call requests (about 12% of the 45).
 - At least one report opened by someone who is not the sender.
 
 Under 100 completed reports in week 1 means the problem is the first screen, not the audience. If reports are completed but almost none show over $1,000, the audience is too small, not the tool.

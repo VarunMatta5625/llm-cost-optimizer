@@ -93,6 +93,10 @@ Carried over from Day 2:
 ## Mon 21 Dec: deadline 11:59 PM IST (buffer)
 - [ ] No new features. **[YOU]** Submit Google Form by 2 PM.
 
+## Licensing (revisit before submitting)
+- [ ] GSAP (`gsap`, `@gsap/react`): free to use, but its licence is not open source, and the brief bans closed-source libraries. Swap to Motion (MIT) or plain CSS, then update README decision 5 and ARCHITECTURE.
+- [ ] Re-check the licence of every runtime dependency after any change.
+
 ## Required files
 - [ ] README.md
 - [ ] ARCHITECTURE.md

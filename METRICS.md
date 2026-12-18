@@ -15,7 +15,7 @@ Why this one:
 
 1. **Completion rate:** visitors who reach Results divided by visitors who press Estimate or start the form. This is where the AI intake, the review step and the inferred values either work or lose people. Week-1 target: 35%.
 2. **Share of qualified reports:** reports over $1,000 divided by all completed reports. It measures whether the audience is right. Target: about 25%.
-3. **Offer conversion:** call requests divided by qualified reports. It measures whether the result is believed and the offer is worth taking. Target: about 10%, which the unit economics turns into 3% of all reports.
+3. **Offer conversion:** call requests divided by qualified reports. It measures whether the result is believed and the offer is worth taking. Target: about 12%, which the unit economics turns into 3% of all reports.
 
 A fourth I would watch but not steer by: **reports opened from a shared link that start their own report**, which tells me if the growth loop works at all.
 

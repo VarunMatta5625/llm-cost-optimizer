@@ -28,9 +28,12 @@ export interface Deps {
 
 const real: Deps = { env: process.env, allowHit, reserveSpend, refundSpend, fetch: (...a) => fetch(...a) };
 
-/** Worst case for one call: about one token per 3 characters in, and the full output budget out. */
-export function worstCaseUsd(promptChars: number, inPerM: number, outPerM: number): number {
-  return ((promptChars / 3) * inPerM + MAX_INTAKE_OUTPUT_TOKENS * outPerM) / 1e6;
+/**
+ * Worst case for one call: a token is never smaller than a byte, so the request's size in bytes
+ * bounds the input tokens in any language, and the output is at most the full budget.
+ */
+export function worstCaseUsd(requestBytes: number, inPerM: number, outPerM: number): number {
+  return (requestBytes * inPerM + MAX_INTAKE_OUTPUT_TOKENS * outPerM) / 1e6;
 }
 
 export async function runIntake(description: string, ip: string, deps: Deps = real): Promise<IntakeLine[]> {
@@ -45,8 +48,15 @@ export async function runIntake(description: string, ip: string, deps: Deps = re
   // Only an unset or unreadable value falls back to the hard limit: "0" means spend nothing.
   const configured = Number(env.LLM_DAILY_CAP_USD?.trim() || Number.NaN);
   const capUsd = configured >= 0 ? Math.min(configured, HARD_DAILY_CAP_USD) : HARD_DAILY_CAP_USD;
-  const prompt = buildPrompt(catalog, description);
-  const worst = toMicros(worstCaseUsd(prompt.length, model.input, model.output));
+  const request = JSON.stringify({
+    contents: [{ parts: [{ text: buildPrompt(catalog, description) }] }],
+    generationConfig: {
+      responseMimeType: "application/json",
+      responseSchema: responseSchema(catalog),
+      maxOutputTokens: MAX_INTAKE_OUTPUT_TOKENS,
+    },
+  });
+  const worst = toMicros(worstCaseUsd(new TextEncoder().encode(request).length, model.input, model.output));
 
   // Guards fail closed: if the database is unreachable we do not call the paid API.
   try {
@@ -67,14 +77,7 @@ export async function runIntake(description: string, ip: string, deps: Deps = re
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": key },
       signal: AbortSignal.timeout(INTAKE_TIMEOUT_MS),
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          responseMimeType: "application/json",
-          responseSchema: responseSchema(catalog),
-          maxOutputTokens: MAX_INTAKE_OUTPUT_TOKENS,
-        },
-      }),
+      body: request,
     });
     if (!response.ok) {
       // The provider rejected it, so nothing was billed: give the reservation back.

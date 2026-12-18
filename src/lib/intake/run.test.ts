@@ -94,6 +94,14 @@ describe("intake falls back instead of failing", () => {
 });
 
 describe("cost bound", () => {
+  it("reserves at least one input token per byte, so other scripts cannot slip past the cap", async () => {
+    const reserve = vi.fn<Deps["reserveSpend"]>(async () => true);
+    const send = vi.fn<typeof fetch>(async () => ok(good));
+    await runIntake("聊天机器人".repeat(400), "ip", deps({ reserveSpend: reserve, fetch: send }));
+    const bytes = new TextEncoder().encode(String(send.mock.calls[0][1]?.body)).length;
+    expect(bytes).toBeGreaterThan(6_000);
+    expect(reserve.mock.calls[0][0]).toBeGreaterThanOrEqual(Math.round(bytes * 0.3 + 2_048 * 2.5));
+  });
   it("prices the worst case of one call well under a cent", () => {
     expect(worstCaseUsd(2_500, 0.3, 2.5)).toBeLessThan(0.01);
   });

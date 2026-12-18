@@ -81,6 +81,16 @@ describe("intake falls back instead of failing", () => {
     await runIntake(description, "ip", deps({ env: { AI_INTAKE_ENABLED: "true", LLM_API_KEY: "k", LLM_DAILY_CAP_USD: "500" }, reserveSpend: reserve }));
     expect(reserve.mock.calls[0][1]).toBe(5_000_000);
   });
+  it("treats a cap of 0 as no spend, and an unset or unreadable one as the hard limit", async () => {
+    const capFor = async (value: string | undefined) => {
+      const reserve = vi.fn<Deps["reserveSpend"]>(async () => true);
+      await runIntake(description, "ip", deps({ env: { AI_INTAKE_ENABLED: "true", LLM_API_KEY: "k", LLM_DAILY_CAP_USD: value }, reserveSpend: reserve }));
+      return reserve.mock.calls[0][1];
+    };
+    expect(await capFor("0")).toBe(0);
+    expect(await capFor("1.5")).toBe(1_500_000);
+    for (const value of [undefined, "", " ", "five"]) expect(await capFor(value), String(value)).toBe(5_000_000);
+  });
 });
 
 describe("cost bound", () => {

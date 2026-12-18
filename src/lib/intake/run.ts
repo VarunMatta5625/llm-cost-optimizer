@@ -42,7 +42,9 @@ export async function runIntake(description: string, ip: string, deps: Deps = re
   if (description.length > MAX_INTAKE_CHARS) throw new IntakeError(`Please keep the description under ${MAX_INTAKE_CHARS} characters.`, 413);
 
   // The env var may lower the cap, never raise it above the hard limit.
-  const capUsd = Math.min(Number(env.LLM_DAILY_CAP_USD) || HARD_DAILY_CAP_USD, HARD_DAILY_CAP_USD);
+  // Only an unset or unreadable value falls back to the hard limit: "0" means spend nothing.
+  const configured = Number(env.LLM_DAILY_CAP_USD?.trim() || Number.NaN);
+  const capUsd = configured >= 0 ? Math.min(configured, HARD_DAILY_CAP_USD) : HARD_DAILY_CAP_USD;
   const prompt = buildPrompt(catalog, description);
   const worst = toMicros(worstCaseUsd(prompt.length, model.input, model.output));
 

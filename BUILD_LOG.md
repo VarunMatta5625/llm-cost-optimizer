@@ -38,3 +38,16 @@ _Assumptions (2026-12-17):_
 - The call-to-action band comes from the monthly saving: over $1,000 a call, under $50 "nothing much to fix", otherwise price-drop emails. Both email bands store a lead; nothing is sent yet.
 - A lead stores the email, any details typed, the model ids on the lines and the rounded saving. It holds no description text.
 - The business documents (GTM, UNIT_ECONOMICS, METRICS) use assumed numbers, stated as assumptions in the files. They are drafts to be corrected by the interviews.
+
+## Day 4 — 2026-12-18
+**Hours worked:** 2
+**Shipped today:** Shareable report links with a generated preview image, the report email code (off until a domain is verified), and fixes for gaps against the brief, including a layout shift that put the Results page under the Lighthouse performance bar.
+**Learned:** A headline that counts up can fail Lighthouse even when the page loads fast, because every wider number moves the text around it.
+**Stuck on:** No sending domain yet, so no real email has been sent. The customer conversations are held but not yet written up.
+**Tomorrow:** Write up the customer conversations, verify a sending domain for the report email, and choose a product name.
+
+_Assumptions (2026-12-18):_
+- A shared report stores only each line's numbers, model, task and quality bar, never names, email or company.
+- A shared report is recomputed with current prices, and says so if they changed since it was made.
+- A report is stored only when the visitor presses share or submits the email form.
+- Share links are limited to 10 an hour per visitor; report emails to 3 a day per address and 90 a day in total.

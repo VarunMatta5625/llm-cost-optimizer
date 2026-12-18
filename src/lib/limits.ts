@@ -12,3 +12,11 @@ export const HARD_DAILY_CAP_USD = 5;
 /** Lead form submissions allowed per visitor per window. */
 export const LEAD_PER_IP_LIMIT = 5;
 export const LEAD_WINDOW_SECONDS = 3_600;
+/** Share links one visitor may create per window. */
+export const REPORT_PER_IP_LIMIT = 10;
+export const REPORT_WINDOW_SECONDS = 3_600;
+/** Report emails: per recipient and in total per day, so the form cannot be used to spam anyone. */
+export const EMAIL_PER_ADDRESS_LIMIT = 3;
+export const EMAIL_DAILY_LIMIT = 90;
+export const EMAIL_WINDOW_SECONDS = 86_400;
+export const EMAIL_TIMEOUT_MS = 8_000;

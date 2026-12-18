@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { ctaBand, usd } from "@/lib/results-model";
-import { SPEND_BANDS } from "@/lib/leads";
+import { SPEND_BANDS } from "@/lib/lead-options";
+import type { ReportLink } from "./use-report";
 
 const input = "min-h-12 w-full rounded-xl border border-line bg-bg px-3.5 text-base md:min-h-11 md:rounded-[10px] md:px-3";
 
@@ -13,18 +14,21 @@ interface Props {
   committedExtra: number;
   /** Model ids on the visitor's lines. Stored so a later price change can be checked against them. */
   models: string[];
+  /** Saves the report (once) so the email can carry a link to it. */
+  createLink: () => Promise<ReportLink>;
 }
 
 /**
  * The one offer on the page, chosen by how much there is to gain. Over $1,000 a month: a call.
  * Otherwise: an email when prices drop, with a plain admission when there is little to save.
  */
-export function ResultsCta({ savings, committedExtra, models }: Props) {
+export function ResultsCta({ savings, committedExtra, models, createLink }: Props) {
   const band = ctaBand(savings);
   const call = band === "call";
   const [status, setStatus] = useState<"idle" | "sending" | "done">("idle");
   const [error, setError] = useState("");
   const [sentTo, setSentTo] = useState("");
+  const [saved, setSaved] = useState<{ url: string; emailed: boolean } | null>(null);
 
   const copy = {
     call: {
@@ -54,6 +58,8 @@ export function ResultsCta({ savings, committedExtra, models }: Props) {
     setStatus("sending");
     setError("");
     try {
+      // The request is still worth keeping if the link cannot be made.
+      const link = await createLink().catch(() => null);
       const res = await fetch("/api/leads", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -65,12 +71,14 @@ export function ResultsCta({ savings, committedExtra, models }: Props) {
           spendBand: text("spendBand") || undefined,
           savings,
           models,
+          reportId: link?.id,
           website: text("website"),
         }),
       });
-      const body = (await res.json().catch(() => ({}))) as { error?: string };
+      const body = (await res.json().catch(() => ({}))) as { error?: string; emailed?: boolean };
       if (!res.ok) throw new Error(body.error || "Something went wrong. Please try again.");
       setSentTo(text("email"));
+      setSaved(link ? { url: link.url, emailed: body.emailed === true } : null);
       setStatus("done");
     } catch (err) {
       setError(err instanceof Error && err.message ? err.message : "Something went wrong. Please try again.");
@@ -90,33 +98,37 @@ export function ResultsCta({ savings, committedExtra, models }: Props) {
       </div>
 
       {status === "done" ? (
-        <p role="status" className="text-sm text-good">{copy.done} <span className="text-muted">({sentTo})</span></p>
+        <div role="status" className="flex flex-col gap-1.5 text-sm">
+          <p className="text-good">{copy.done} <span className="text-muted">({sentTo})</span></p>
+          {saved && (
+            <p className="text-muted">
+              {saved.emailed ? "We emailed you the link to your report: " : "Your report is saved at this link: "}
+              <a className="break-all text-fg underline" href={saved.url}>{saved.url}</a>
+            </p>
+          )}
+        </div>
       ) : (
         <form onSubmit={submit} className="flex flex-col gap-3" noValidate>
-          <div className={`grid gap-3 ${call ? "md:grid-cols-2 lg:grid-cols-4" : "md:max-w-[420px]"}`}>
+          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
             <label className="flex flex-col gap-1.5 text-[13px] text-muted">
               Email
               <input name="email" type="email" required maxLength={254} autoComplete="email" inputMode="email" placeholder="you@company.com" className={input} />
             </label>
-            {call && (
-              <>
-                <label className="flex flex-col gap-1.5 text-[13px] text-muted">
-                  Company (optional)
-                  <input name="company" maxLength={100} autoComplete="organization" className={input} />
-                </label>
-                <label className="flex flex-col gap-1.5 text-[13px] text-muted">
-                  Your role (optional)
-                  <input name="role" maxLength={100} autoComplete="organization-title" className={input} />
-                </label>
-                <label className="flex flex-col gap-1.5 text-[13px] text-muted">
-                  Monthly LLM spend (optional)
-                  <select name="spendBand" defaultValue="" className={input}>
-                    <option value="">Prefer not to say</option>
-                    {SPEND_BANDS.map((b) => <option key={b}>{b}</option>)}
-                  </select>
-                </label>
-              </>
-            )}
+            <label className="flex flex-col gap-1.5 text-[13px] text-muted">
+              Company (optional)
+              <input name="company" maxLength={100} autoComplete="organization" className={input} />
+            </label>
+            <label className="flex flex-col gap-1.5 text-[13px] text-muted">
+              Your role (optional)
+              <input name="role" maxLength={100} autoComplete="organization-title" className={input} />
+            </label>
+            <label className="flex flex-col gap-1.5 text-[13px] text-muted">
+              Monthly LLM spend (optional)
+              <select name="spendBand" defaultValue="" className={input}>
+                <option value="">Prefer not to say</option>
+                {SPEND_BANDS.map((b) => <option key={b}>{b}</option>)}
+              </select>
+            </label>
           </div>
           {/* People never see or fill this in; bots do. */}
           <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] size-px opacity-0" />
@@ -128,7 +140,7 @@ export function ResultsCta({ savings, committedExtra, models }: Props) {
             >
               {status === "sending" ? "Sending…" : copy.button}
             </button>
-            <p className="text-xs text-faint">We keep your email to reply and for nothing else. No account needed.</p>
+            <p className="text-xs text-faint">Saves this report at a link anyone you send it to can open. We keep your email to reply and for nothing else. No account needed.</p>
           </div>
           <p role="alert" className="text-sm text-bad empty:hidden">{error}</p>
         </form>

@@ -14,7 +14,10 @@ import { useDrafts } from "@/lib/workload-store";
 import { Footer, formatChecked } from "./footer";
 import { HowCalculated } from "./results/how-calculated";
 import { ResultsCta } from "./results/cta";
+import { HeadlineStats } from "./results/headline-stats";
 import { LineCard } from "./results/line-card";
+import { ShareBar } from "./results/share-bar";
+import { useReportLink } from "./results/use-report";
 import { Waterfall } from "./results/waterfall";
 
 /** Inputs a visitor can have guessed per line: the six typed fields, task and quality. */
@@ -30,6 +33,9 @@ export function ResultsClient() {
     if (checks.some((c) => c.line === null)) return null;
     return analyse(checks.map((c) => c.line as Line), catalog);
   }, [drafts]);
+
+  const lines = useMemo(() => calc?.lines.map((r) => r.line) ?? [], [calc]);
+  const createLink = useReportLink(lines);
 
   const page = useRef<HTMLElement>(null);
   const ready = drafts !== null && calc !== null;
@@ -88,6 +94,8 @@ export function ResultsClient() {
             "Your setup is already close to the cheapest that meets your quality bar."
           )}
         </h1>
+        <HeadlineStats current={report.current} optimised={report.optimised} />
+        <ShareBar savings={report.savings} createLink={createLink} />
       </section>
 
       <Waterfall report={report} />
@@ -99,7 +107,7 @@ export function ResultsClient() {
         ))}
       </section>
 
-      <ResultsCta savings={report.savings} committedExtra={report.committedExtra} models={report.lines.map((r) => r.line.model)} />
+      <ResultsCta savings={report.savings} committedExtra={report.committedExtra} models={report.lines.map((r) => r.line.model)} createLink={createLink} />
 
       <HowCalculated />
       <Footer />

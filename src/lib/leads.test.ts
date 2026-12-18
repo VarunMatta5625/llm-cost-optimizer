@@ -6,7 +6,7 @@ const valid = { email: "Dana@Example.com ", intent: "call", company: "Acme", spe
 
 function deps(over: Partial<Deps> = {}) {
   const saved: unknown[] = [];
-  const d: Deps = { allowHit: async () => true, saveLead: async (l) => void saved.push(l), ...over };
+  const d: Deps = { allowHit: async () => true, saveLead: async (l) => void saved.push(l), emailReport: async () => true, ...over };
   return { ...d, saved };
 }
 const failsWith = async (d: Deps, raw: unknown, status: number) => {

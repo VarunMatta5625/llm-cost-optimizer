@@ -1,7 +1,5 @@
 # Architecture
 
-What is built is described as built. What is not built yet is marked **planned**.
-
 ## System diagram
 
 ```mermaid
@@ -23,10 +21,13 @@ flowchart LR
   V -- lines --> D
   X -- email, optional details --> K[/api/leads/]
   K -- validate, rate limit --> P
-  X -. planned .-> H[/Share page and OG image/]
+  X -- share: numbers only --> W[/api/reports/]
+  W -- validate, rate limit --> P
+  P --> H[/r/id page and<br/>preview image/]
+  K -. if configured .-> M[Resend email<br/>with report link]
 ```
 
-The calculation never leaves the browser. The server does two jobs: read English into lines, and store a lead.
+The visitor's calculation runs in the browser. The server reads English into lines, stores leads and shared reports, and renders a shared report with the same engine.
 
 ## Data flow, from English to report
 
@@ -37,11 +38,12 @@ The calculation never leaves the browser. The server does two jobs: read English
 5. **Engine** (`src/lib/engine/`). Pure functions over `data/pricing.json` and `data/tiers.json`. Lever order: model change or routing (never both), then caching on the chosen model, then batch on the share that can wait. Committed capacity (flat 20%) is shown apart and is not in the totals. Models with no benchmark score are never recommended.
 6. **Results.** The waterfall, per-line cards and "how we calculated this" are built from the same report object, by tested functions in `results-model.ts`. A call-to-action band is chosen by the saving: over $1,000 a month, a call; otherwise price-drop emails, with a plain "nothing much to fix" under $50.
 7. **Lead.** `POST /api/leads` validates every field, applies the same per-visitor limit, and upserts one row per (email, intent) in Postgres.
-8. **Share page, report email, OG image** (planned): the report inputs will be stored under an unguessable ID and recomputed by the same engine on the server, with email and company never part of the public page.
+8. **Share.** `POST /api/reports` stores only the numeric and enum fields of each line (no line names, email or company) under a random 128-bit id. `/r/[id]` recomputes the report on the server with the same engine, and `opengraph-image` draws the saving into the link preview. The page is `noindex`.
+9. **Report email.** When a lead is saved with a report, the link and the engine's figure are sent through Resend. Nothing the visitor typed goes into the message, sends are limited to 3 a day per address and 90 a day in total, and a failure never loses the lead.
 
 ## Why this stack
 
-- **Next.js (App Router) on Vercel.** One repo holds the pages, the two API routes (and, planned, the OG image route); a push to `main` deploys. The brief asks for a justified framework, and this one gives static pages plus server routes without a second service.
+- **Next.js (App Router) on Vercel.** One repo holds the pages, the API routes and the preview-image routes; a push to `main` deploys. The brief asks for a justified framework, and this one gives static pages plus server routes without a second service.
 - **TypeScript strict, Zod at every boundary.** Form input, saved state, model output and lead input all pass through a schema. The engine's types make "unscored model" and "unknown model" unrepresentable downstream.
 - **Engine in the browser.** Free to run, instant, and identical on the server later because it is pure. Prices are public, so shipping them in the bundle leaks nothing.
 - **Neon Postgres over the HTTP driver.** Serverless-friendly (no pool to exhaust). The driver cannot hold a transaction open, so each guard is one atomic SQL statement.
@@ -64,7 +66,7 @@ The calculation never leaves the browser. The server does two jobs: read English
 
 Latency: a live call takes 8 to 10 seconds, so the form slides in immediately with placeholders and fills as the answer arrives.
 
-The lead form has the same per-visitor limit, a hidden honeypot field, field length limits and a database check on each column. A repeat submission looks identical to a first, so the form cannot reveal who has signed up.
+Creating a share link is limited to 10 an hour per visitor. The lead form has the same per-visitor limit as intake, a hidden honeypot field, field length limits and a database check on each column. A repeat submission looks identical to a first, so the form cannot reveal who has signed up.
 
 ## What I would change for 10,000 reports a day
 
@@ -72,7 +74,7 @@ Today a report costs one LLM call (a few tenths of a cent on the calls measured)
 
 1. **Budget.** At about $0.003 a call, 10,000 intakes is roughly $30 a day, so the $5 cap becomes a deliberate setting, raised with a per-day alert instead of a hard stop, plus a cheaper fallback when the primary model is rate limited by the provider.
 2. **Rate limiting off the database.** Each intake does 3 to 4 round trips to Postgres. Move counters to an edge store (Redis or the platform firewall) and keep Postgres for the spend ledger and leads. `rate_hits` also needs a scheduled cleanup, which is not written yet.
-3. **Storing reports.** Persisting inputs per report is small and append-only; the OG image must be cached at the CDN by report ID so a viral report costs one render.
+3. **Serving reports.** Rows are small and append-only, and each server caches a report for hours, but the preview image is rendered on request: it should be cached at the CDN by report id so a viral report costs one render. Old reports need a retention rule.
 4. **Email.** Send through a queue with retries and idempotency keys, not inline in the request.
 5. **Bots.** A challenge (Turnstile or BotID) on the lead form; the current honeypot stops only naive bots.
 6. **Observability.** Per-route latency and error rates, cap-hit counts and a funnel, none of which exist yet (see METRICS.md).

@@ -2,6 +2,7 @@
 Usage: python3 scripts/gen-tests-md.py   (reads DATABASE_URL from .env only to list the database tests)"""
 import collections
 import json
+import re
 import subprocess
 
 out = subprocess.run(["node", "--env-file=.env", "node_modules/vitest/vitest.mjs", "list", "--json"], capture_output=True, text=True).stdout
@@ -17,11 +18,14 @@ DESC = {
     "src/lib/workload.test.ts": ("Form and saved state", "Model matching, per-field validation, and rejecting corrupt saved state."),
     "src/lib/results-model.test.ts": ("Results page data", "Waterfall arithmetic, hiding levers that saved nothing, per-line explanations and chart data, so the numbers on screen come from tested code."),
     "src/lib/leads.test.ts": ("Lead form", "Validation of every field, the honeypot, the per-visitor limit, refusing when the database is down, and (with a database) one row per email and intent. The database test skips without `DATABASE_URL`."),
+    "src/lib/reports.test.ts": ("Shared reports", "Unguessable ids, only workload numbers stored (no names, email or company), validation, the per-visitor limit, and the preview wording. The database test skips without `DATABASE_URL`."),
+    "src/lib/email.test.ts": ("Report email", "What is sent, that nothing is sent when email is off or over a limit, and that a provider or database failure never throws."),
     "src/lib/fill.test.ts": ("AI intake fill animation", "The word-by-word reveal starts empty, shows words in order, and ends on exactly the saved values."),
 }
 order = [f for f in DESC if f in tests]
 total = sum(len(v) for v in tests.values())
-db = len(tests["src/lib/abuse.test.ts"]) - 2 + 1
+# abuse (all but the 2 pure helpers), plus one each in leads and reports
+db = len(tests["src/lib/abuse.test.ts"]) - 2 + 2
 
 md = [f"""# Tests
 
@@ -36,7 +40,7 @@ npm test                      # {total - db} run, {db} database tests skip
 npm run lint && npm run typecheck   # what CI also runs
 ```
 
-The {db} database tests (in `abuse.test.ts` and `leads.test.ts`) need a Postgres database. To run them, set `DATABASE_URL` (see `.env.example`),
+The {db} database tests (in `abuse.test.ts`, `leads.test.ts` and `reports.test.ts`) need a Postgres database. To run them, set `DATABASE_URL` (see `.env.example`),
 run `npm run db:migrate` once, then `node --env-file=.env node_modules/vitest/vitest.mjs run`.
 They clean up the rows they create. CI has no database, so it skips them.
 
@@ -66,11 +70,14 @@ The prototype still generates `PRICING_SOURCES.md` and `MODEL_TIERS.md` from `da
 python3 -m unittest discover -s poc -v
 ```
 
+@PYTHON_TESTS@
+
 ## Not covered by automated tests
 
-The React screens (Describe, Review, Results, the calculate switch) and the GSAP animations are checked by hand
-in a browser and by Lighthouse; there are no component or end-to-end tests yet. The email and share-page tests
-will be added with those features. The call-to-action cards and the lead form are checked by hand in a browser against both bands.
+The React screens (Describe, Review, Results, the shared report, the calculate switch), the preview images and the
+GSAP animations are checked by hand in a browser and by Lighthouse; there are no component or end-to-end tests.
 """)
-open("TESTS.md", "w").write("\n".join(md) + "\n")
+python_tests = re.findall(r"def (test_\w+)", open("poc/test_optimizer.py").read())
+listed = "\n".join(f"- {n.removeprefix('test_').replace('_', ' ')}" for n in python_tests)
+open("TESTS.md", "w").write(("\n".join(md) + "\n").replace("@PYTHON_TESTS@", listed))
 print(f"wrote TESTS.md: {total} tests")

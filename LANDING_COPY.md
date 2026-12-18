@@ -33,7 +33,7 @@ No testimonials are shown, because I do not have real ones yet. Real quotes from
 ## FAQ
 
 **Is my data stored?**
-Your description goes to an AI model only to pull out the numbers, and we don't save the text. The AI provider may process it under its own terms. Your lines stay in your own browser. If you ask for a call or price-drop emails, we keep your email, any details you type, the models on your lines and the rounded saving, to reply to you. A shared report will hold no email or company name.
+Your description goes to an AI model only to pull out the numbers, and we don't save the text. The AI provider may process it under its own terms. Your lines stay in your own browser until you share a report. If you ask for a call or price-drop emails, we keep your email, any details you type, the models on your lines and the rounded saving, to reply to you. If you share a report or leave your email on the results page, the workload numbers are saved so the link can show them. A shared report holds no email, company or line names.
 
 **How accurate is this?**
 Prices come from official provider pages, checked by hand on 16 Dec 2026. Quality uses one general benchmark, not a test on your task, so test before switching. Values we had to guess are marked "inferred"; the closer your numbers, the closer the estimate.

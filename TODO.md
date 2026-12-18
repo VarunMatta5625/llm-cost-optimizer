@@ -72,10 +72,11 @@ Carried over from Day 2:
 - [x] Results page: current, optimised, annual savings; per-line breakdown; top 3; lever chart with text alternative.
 - [x] Over $1,000/month: Meterline call offer. Under $50/month: honest message + price-drop signup. (Both store a lead; nothing is emailed yet.)
 - [x] "How we calculated this" section.
-- [ ] Tables: reports and leads (separate). Leads done, email asked **after** results; reports table comes with the share page.
+- [x] Tables: reports and leads (separate); email asked **after** results.
 - [x] Lead endpoint: validation, field max lengths, rate limit, honeypot (`/api/leads`, `leads` table).
-- [ ] Transactional email with report link.
-- [ ] Public URL (unguessable ID), no email or company; dynamic OG image; Twitter tags; growth-loop CTA.
+- [x] Transactional email with report link (code and tests done).
+- [ ] **[YOU]** Verify a domain in Resend, set `RESEND_API_KEY` and `EMAIL_FROM` in Vercel, send one real test.
+- [x] Public URL (unguessable ID), no email or company; dynamic OG image; Twitter tags; growth-loop CTA.
 - [ ] **[YOU]** Interview 3. Commit any change each conversation caused the same day.
 - [ ] End-to-end check on deployed URL.
 

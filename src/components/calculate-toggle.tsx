@@ -68,10 +68,10 @@ export function CalculateToggle({ state, onComplete }: { state: CalculateState; 
         // A tap barely moves, so it counts as a click; a drag has to get most of the way across.
         onPointerUp={() => drag.current && release(latest.current < CLICK_SLOP || latest.current >= room() * 0.6)}
         onPointerCancel={() => drag.current && release(false)}
-        onKeyDown={(e) => {
-          if (locked || (e.key !== "Enter" && e.key !== " ")) return;
-          e.preventDefault();
-          onComplete();
+        // Enter, Space and screen readers arrive as a click with no pointer (detail 0).
+        // Mouse and touch are already handled on pointer up.
+        onClick={(e) => {
+          if (!locked && e.detail === 0) onComplete();
         }}
         className={`relative h-12 w-[92px] flex-none touch-none select-none rounded-full border p-0 transition-colors duration-200 ${
           state === "disabled" ? "border-line bg-panel-2 opacity-60" : done ? "border-good bg-good" : "border-line bg-panel-2"

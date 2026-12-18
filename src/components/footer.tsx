@@ -11,7 +11,7 @@ export function Footer() {
   return (
     <footer className="flex flex-wrap justify-between gap-x-6 gap-y-2 border-t border-line pt-6 text-[13px] text-faint">
       <span>
-        Prices last checked {formatChecked(catalog.checked)}, by hand, from official provider pages.
+        Prices last checked {formatChecked(catalog.checked)} against official provider pages.
       </span>
       <span>Made by Meterline</span>
     </footer>

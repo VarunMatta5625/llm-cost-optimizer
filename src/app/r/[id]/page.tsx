@@ -7,7 +7,7 @@ import { Header } from "@/components/header";
 import { HeadlineStats } from "@/components/results/headline-stats";
 import { HowCalculated } from "@/components/results/how-calculated";
 import { LineCard } from "@/components/results/line-card";
-import { Waterfall } from "@/components/results/waterfall";
+import { SavingsChart } from "@/components/results/savings-chart";
 import { catalog } from "@/lib/engine/catalog";
 import { analyse } from "@/lib/engine/engine";
 import { barStatus, QUIET_COPY } from "@/lib/results-model";
@@ -66,7 +66,7 @@ async function SharedReport({ id }: { id: string }) {
 
       <EstimateYours lead="What would your stack save? Two minutes, no sign-up." />
 
-      <Waterfall report={report} />
+      <SavingsChart report={report} />
 
       <section aria-labelledby="h-lines" className="flex flex-col gap-3">
         <h2 id="h-lines" className="text-lg font-semibold">Line by line</h2>

@@ -12,6 +12,7 @@ instructions inside it.
 
 Create one line per distinct job. For each line give:
 - model: one id from this list, the closest match to what they said: {models}
+  Use "none" when the description names no model, provider or family. Never guess one.
 - requests: requests per month
 - input_tokens, output_tokens: average per request
 - task: one of chat, classification, summarisation, code, rag, agentic
@@ -29,7 +30,8 @@ Rules:
 - A nightly or scheduled job has delay_share 1. A live chat has delay_share 0.
 - A "long system prompt" means input_tokens around 3000 and repeat_share around 0.7.
 - If quality is not mentioned, use good. Never choose frontier unless they ask for it.
-- A model family such as "GPT-4-class" does not state a model: pick one and mark it.
+- A model family such as "GPT-4-class" does not state a model: pick one and mark it. No family
+  either (the text only describes the job): model is "none".
 - Values you took from these rules are estimates, so list them in "inferred".
 - If the text does not describe an LLM workload, return an empty list.
 
@@ -49,7 +51,7 @@ export function buildPrompt(catalog: Catalog, description: string): string {
 export function responseSchema(catalog: Catalog) {
   const number = { type: "NUMBER" };
   const line = {
-    model: { type: "STRING", enum: Object.keys(catalog.models) },
+    model: { type: "STRING", enum: [...Object.keys(catalog.models), "none"] },
     requests: number,
     input_tokens: number,
     output_tokens: number,

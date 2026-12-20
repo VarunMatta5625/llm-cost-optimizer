@@ -11,7 +11,7 @@ English description, and the tool works with it switched off.
 lead storage, public report links with a preview image, and the report email are built. The email stays off until a
 sending domain is verified. The demo video is still to come.
 
-![Results: headline numbers and the savings waterfall](docs/screenshots/results.png)
+![Results: headline numbers and the savings chart](docs/screenshots/results.png)
 ![A shared report, as someone opening the link sees it](docs/screenshots/shared-report.png)
 ![Describe the workload in plain English or with a form](docs/screenshots/describe.png)
 

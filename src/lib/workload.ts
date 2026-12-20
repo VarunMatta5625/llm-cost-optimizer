@@ -214,7 +214,7 @@ export const lineName = (d: Draft, i: number): string => d.name.trim() || `Workl
 export function draftsFromIntake(lines: IntakeLine[], catalog: Catalog): Draft[] {
   return lines.map(({ line, inferred }) => ({
     ...newDraft(),
-    model: modelLabel(catalog, line.model),
+    model: line.model ? modelLabel(catalog, line.model) : "",
     requests: String(line.requests),
     inputTokens: String(line.inputTokens),
     outputTokens: String(line.outputTokens),

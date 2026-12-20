@@ -62,6 +62,18 @@ describe("checking the answer against the visitor's own words", () => {
     expect(inferred).not.toContain("model");
     expect(inferred).not.toContain("requests");
   });
+  it("leaves the model empty when the text names no model, even if the AI picked one", () => {
+    const text = "we classify product reviews as good or bad, 58k queries an hour, 3000 tokens in, 1000 out";
+    for (const picked of ["none", "gpt-6.2-sol"]) {
+      const [{ line, inferred }] = parse(answer(raw({ model: picked })), text);
+      expect(line.model).toBeNull();
+      expect(inferred).not.toContain("model");
+    }
+  });
+  it("keeps the model when the text names the provider or family", () => {
+    const [{ line }] = parse(answer(raw({ model: "claude-sonnet-5-5" })), "Claude for 40k chats a month");
+    expect(line.model).toBe("claude-sonnet-5-5");
+  });
   it("does not mark a share the visitor stated as a percentage", () => {
     const [{ inferred }] = parse(answer(raw()), "GPT-6.2 Sol, 40k chats a month, 70% of the input is a shared prompt");
     expect(inferred).not.toContain("repeatPct");

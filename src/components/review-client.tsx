@@ -149,7 +149,7 @@ export function ReviewClient() {
                   <LineEditor
                     draft={d}
                     idPrefix={`l${i}`}
-                    errors={showErrors ? checks[i].errors : {}}
+                    errors={showErrors ? checks[i].errors : checks[i].errors.model && !d.model.trim() ? { model: "Choose the model you use today" } : {}}
                     onChange={(change) => patch(d.id, change)}
                     showTicks
                     showName

@@ -16,7 +16,7 @@ import { HeadlineStats } from "./results/headline-stats";
 import { LineCard } from "./results/line-card";
 import { ShareBar } from "./results/share-bar";
 import { useReportLink } from "./results/use-report";
-import { Waterfall } from "./results/waterfall";
+import { SavingsChart } from "./results/savings-chart";
 
 /** Inputs a visitor can have guessed per line: the six typed fields, task and quality. */
 const INPUTS_PER_LINE = 8;
@@ -67,7 +67,6 @@ export function ResultsClient() {
     rise("[data-bam=top]", { opacity: 0 }, { at: 0, duration: 0.3, ease: EASE.out3 });
     rise("[data-bam=headline]", { opacity: 0, transform: "translateY(28px) scale(0.94)", transformOrigin: "0 50%" }, { at: 0.05, duration: 0.6, ease: EASE.back });
     rise("[data-bam=panel]", { opacity: 0, transform: "translateY(24px)" }, { at: 0.25, duration: 0.45, ease: EASE.out3 });
-    rise("[data-bar]", { transform: "scaleY(0)" }, { at: 0.4, duration: 0.75, ease: EASE.out4, stagger: 0.09 });
     rise("[data-bar-x]", { transform: "scaleX(0)" }, { at: 0.4, duration: 0.75, ease: EASE.out4, stagger: 0.09 });
     rise("[data-bar-label]", { opacity: 0, transform: "translateY(8px)" }, { at: 0.75, duration: 0.3, ease: EASE.out3, stagger: 0.09 });
     rise("[data-card]", { opacity: 0, transform: "translateY(36px)" }, { at: 0.8, duration: 0.55, ease: EASE.out3, stagger: 0.1 });
@@ -130,7 +129,7 @@ export function ResultsClient() {
         )}
       </section>
 
-      <Waterfall report={report} />
+      <SavingsChart report={report} />
 
       <section aria-labelledby="h-lines" className="flex flex-col gap-3">
         <h2 id="h-lines" className="text-lg font-semibold">Line by line</h2>

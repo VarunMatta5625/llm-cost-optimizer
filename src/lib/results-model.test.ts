@@ -7,14 +7,13 @@ import { pointsText,
   barStatus,
   quietReason,
   ctaBand,
-  niceMax,
   recommendedName,
   scatterPoints,
   selection,
   textSummary,
   topOptions,
   usd,
-  waterfallBars,
+  spendRows,
   whyText,
 } from "./results-model";
 
@@ -39,32 +38,29 @@ describe("formatting", () => {
     expect(usd(-1_539)).toBe("−$1,539");
     expect(usd(0)).toBe("$0");
   });
-  it("rounds an axis up to 1, 2 or 5 times a power of ten", () => {
-    expect([niceMax(46_080), niceMax(3_360), niceMax(130)]).toEqual([50_000, 5_000, 200]);
-  });
 });
 
-describe("waterfall", () => {
-  it("steps add up from today to the optimised total", () => {
+describe("savings chart", () => {
+  it("each row shows what is left, and the savings add up from today to the optimised total", () => {
     for (const index of [null, 0, 1]) {
       const sel = selection(sample, index);
-      const steps = waterfallBars(sel).filter((b) => b.kind === "step");
-      const total = steps.reduce((t, b) => t + b.amount, 0);
-      expect(total).toBeCloseTo(sel.saving);
-      expect(sel.current - total).toBeCloseTo(sel.optimised);
+      const rows = spendRows(sel);
+      expect(rows[0].left).toBeCloseTo(sel.current);
+      for (let i = 1; i < rows.length; i++) expect(rows[i].left).toBeLessThan(rows[i - 1].left);
+      expect(rows.at(-1)!.left).toBeCloseTo(sel.optimised);
+      expect(rows.reduce((total, r) => total + r.saved, 0)).toBeCloseTo(sel.saving);
     }
   });
 
-  it("leaves out a lever that saved nothing, and the committed bar when there is nothing to show", () => {
-    const labels = waterfallBars(selection(sample, null)).map((b) => b.label).filter(Boolean);
+  it("leaves out a lever that saved nothing", () => {
+    const labels = spendRows(selection(sample, null)).map((r) => r.label);
     expect(labels).not.toContain("Routing");
-    expect(labels).toEqual(expect.arrayContaining(["Today", "Model change", "Optimised"]));
+    expect(labels).toEqual(expect.arrayContaining(["Today", "Model change"]));
     const text = textSummary(selection(sample, null));
     expect(text).not.toMatch(/routing/i);
     expect(text).not.toContain("$0 ");
     const already = analyse([line({ model: "claude-haiku-5-5", quality: "cheapest", repeatShare: 0, delayShare: 0 })], catalog);
-    const bars = waterfallBars(selection(already, null)).map((b) => b.label).filter(Boolean);
-    expect(bars.filter((l) => l !== "Today" && l !== "Optimised" && l !== "Committed")).toEqual([]);
+    expect(spendRows(selection(already, null)).map((r) => r.label)).toEqual(["Today"]);
   });
 
   it("selection of all lines equals the report totals", () => {

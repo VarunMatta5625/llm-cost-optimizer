@@ -55,19 +55,14 @@ export function selection(report: Report, index: number | null): Selection {
   return { ...source, saving, optimised, committed: optimised * COMMITTED_DISCOUNT };
 }
 
-export type BarKind = "total" | "step" | "dash";
-
-export interface WaterfallBar {
+/** One row of the savings chart: what is still paid after this step, and what the step saved. */
+export interface SpendRow {
   label: string;
   note: string;
-  kind: BarKind;
-  /** Value shown above the bar, as a positive amount. */
-  amount: number;
-  /** Bar spans from `low` to `high`, in dollars. */
-  low: number;
-  high: number;
-  /** Where the connector to the next bar sits, in dollars. */
-  level: number | null;
+  /** Monthly spend once this step is applied (for "Today", the current spend). */
+  left: number;
+  /** What the step saved, 0 for "Today". */
+  saved: number;
 }
 
 /** A lever that saves under half a cent is shown nowhere: it adds nothing to read. */
@@ -83,42 +78,26 @@ export function activeLevers(l: Levers): Array<{ label: string; amount: number }
   ].filter((x) => saves(x.amount));
 }
 
-export function waterfallBars(sel: Selection): WaterfallBar[] {
-  const { current: cur, optimised } = sel;
-  const steps = activeLevers(sel.levers);
-  let running = cur;
-  const bars: WaterfallBar[] = [
-    { label: "Today", note: "current spend", kind: "total", amount: cur, low: 0, high: cur, level: steps.length > 0 ? cur : null },
-  ];
-  steps.forEach((step, i) => {
-    const high = running;
+/** "Today", then one row per lever that saved something, each showing the spend that is left. */
+export function spendRows(sel: Selection): SpendRow[] {
+  let running = sel.current;
+  const rows: SpendRow[] = [{ label: "Today", note: "current spend", left: running, saved: 0 }];
+  for (const step of activeLevers(sel.levers)) {
     running -= step.amount;
-    bars.push({ label: step.label, note: "", kind: "step", amount: step.amount, low: running, high, level: i < steps.length - 1 ? running : null });
-  });
-  bars.push({ label: "Optimised", note: "end total", kind: "total", amount: optimised, low: 0, high: optimised, level: null });
-  if (saves(sel.committed)) {
-    bars.push({ label: "Committed", note: "assumption, not in totals", kind: "dash", amount: sel.committed, low: optimised - sel.committed, high: optimised, level: null });
+    rows.push({ label: step.label, note: "spend after this change", left: running, saved: step.amount });
   }
-  return bars;
-}
-
-/** A round axis maximum at or above `value`: 1, 2, 5 or 10 times a power of ten. */
-export function niceMax(value: number): number {
-  if (value <= 0) return 1;
-  const p = 10 ** Math.floor(Math.log10(value));
-  const f = value / p;
-  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p;
+  return rows;
 }
 
 export function axisLabel(v: number): string {
   return v >= 1000 ? `$${+(v / 1000).toFixed(1)}k` : v >= 1 ? `$${+v.toFixed(1)}` : `$${+v.toFixed(2)}`;
 }
 
-/** The one sentence under the waterfall. It doubles as the chart's text alternative. */
+/** The one sentence under the chart. It doubles as the chart's text alternative. */
 export function textSummary(sel: Selection): string {
   const steps = activeLevers(sel.levers);
   const saved = steps.length > 0 ? `Savings: ${steps.map((x) => `${x.label.toLowerCase()} ${usd(x.amount)}`).join(", ")}, leaving ${usd(sel.optimised)}.` : "No lever saves anything on this workload.";
-  const committed = saves(sel.committed) ? ` The dashed bar is Meterline's flat ${COMMITTED_DISCOUNT * 100}% committed-capacity discount, an assumption kept out of the totals: it would save a further ${usd(sel.committed)}. Real terms depend on volume and contract length.` : "";
+  const committed = saves(sel.committed) ? ` Meterline's flat ${COMMITTED_DISCOUNT * 100}% committed-capacity discount is an assumption kept out of the totals: it would save a further ${usd(sel.committed)}. Real terms depend on volume and contract length.` : "";
   return `Today ${usd(sel.current)} a month. ${saved}${committed}`;
 }
 

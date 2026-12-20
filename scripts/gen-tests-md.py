@@ -16,7 +16,7 @@ DESC = {
     "src/lib/intake/run.test.ts": ("LLM intake: failure paths and cost bound", "Every way intake can fail falls back to the form with a clear message, and the paid call is never made when a guard refuses. Uses fakes for the network and database."),
     "src/lib/abuse.test.ts": ("Abuse guards (needs a database)", "Daily spend cap and per-IP rate limit under concurrent requests. The 5 database tests skip unless DATABASE_URL is set, so CI skips them."),
     "src/lib/workload.test.ts": ("Form and saved state", "Model matching, per-field validation, and rejecting corrupt saved state."),
-    "src/lib/results-model.test.ts": ("Results page data", "Waterfall arithmetic, hiding levers that saved nothing, per-line explanations and chart data, so the numbers on screen come from tested code."),
+    "src/lib/results-model.test.ts": ("Results page data", "Savings-chart arithmetic, hiding levers that saved nothing, per-line explanations and chart data, so the numbers on screen come from tested code."),
     "src/lib/leads.test.ts": ("Lead form", "Validation of every field, the honeypot, the per-visitor limit, refusing when the database is down, and (with a database) one row per email and intent. The database test skips without `DATABASE_URL`."),
     "src/lib/reports.test.ts": ("Shared reports", "Unguessable ids, only workload numbers stored (no names, email or company), validation, the per-visitor limit, and the preview wording. The database test skips without `DATABASE_URL`."),
     "src/lib/email.test.ts": ("Report email", "What is sent, that nothing is sent when email is off or over a limit, and that a provider or database failure never throws."),

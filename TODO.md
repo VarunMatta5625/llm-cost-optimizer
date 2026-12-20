@@ -75,7 +75,7 @@ Carried over from Day 2:
 - [x] Tables: reports and leads (separate); email asked **after** results.
 - [x] Lead endpoint: validation, field max lengths, rate limit, honeypot (`/api/leads`, `leads` table).
 - [x] Transactional email with report link (code and tests done).
-- [ ] **[YOU]** Verify a domain in Resend, set `RESEND_API_KEY` and `EMAIL_FROM` in Vercel, send one real test.
+- [ ] **[YOU]** Verify a domain in Resend, set `RESEND_API_KEY` and `EMAIL_FROM` in Vercel, send one real test. **Reminder: get Resend email sending working (asked 2026-12-20, to do later).**
 - [x] Public URL (unguessable ID), no email or company; dynamic OG image; Twitter tags; growth-loop CTA.
 - [ ] **[YOU]** Interview 3. Commit any change each conversation caused the same day.
 - [ ] End-to-end check on deployed URL.

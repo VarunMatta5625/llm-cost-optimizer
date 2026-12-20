@@ -51,3 +51,15 @@ _Assumptions (2026-12-18):_
 - A shared report is recomputed with current prices, and says so if they changed since it was made.
 - A report is stored only when the visitor presses share or submits the email form.
 - Share links are limited to 10 an hour per visitor; report emails to 3 a day per address and 90 a day in total.
+
+## Day 6 — 2026-12-20
+**Hours worked:** 2
+**Shipped today:** Replaced GSAP with the browser's own Web Animations API and `requestAnimationFrame`, because GSAP's licence is not open source and the brief asks for open-source dependencies only; the form fill and the Results entrance behave the same and still stop under reduced motion. Then walked the live site end to end (desktop, a 375px phone, light mode) and fixed what that turned up: a real favicon and app icon in place of the Next.js default, a branded 404 page, theme colour, manifest, robots.txt and sitemap, footer links to the data FAQ, pricing sources and source code. Results got plainer wording (the headline now says when the quality bar was assumed, "18 benchmark points lower" instead of "−18 points", and the call and price-drop buttons say what actually happens), a compact Meterline offer near the top for large savings, a waterfall without the empty column, folded sections for the lever assumptions and the cost-against-quality chart, and a preview image that shows today's bill against the optimised one. The form now skips the Review screen when nothing was guessed. The calculate switch became a plain button and the J/K/A/E shortcuts were removed. 94 tests (7 need a database), 24 Python tests, CI green on both commits.
+**Learned:** A "calculate button hangs for 10 seconds" in the audit was the screenshot tool lagging; timing the click directly gave about half a second, so I did not change it. An unknown share link cannot return a real 404 here: the route would have to wait on the database at build time, which breaks the build when the database is unreachable, so it stays a 200 page marked noindex and says so. Mono digits made "$4,320" read as "$4 ,320"; tabular digits in the body font fix it without losing alignment.
+**Stuck on:** The sandbox I was working in could not reach the database, so a test report I created during the audit had to be deleted by hand. The customer conversations are still not written up, and the report email still has no verified domain.
+**Tomorrow:** Last day. Write up the customer conversations and the retrospective in my own words, record the demo video and link it in the README, settle the product name, spot-check prices against the provider pages, re-run Lighthouse on the live URL, and submit the Google Form before 11:59 PM IST.
+
+_Assumptions (2026-12-20):_
+- Results claims the visitor's quality bar is met only when they set it; when it was defaulted to "good enough", the headline says the bar was assumed.
+- The price-drop list collects emails but sends nothing yet, and the page says so.
+- A form with no guessed values goes straight to Results; any guessed value still goes through Review.

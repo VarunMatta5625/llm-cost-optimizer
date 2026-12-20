@@ -94,7 +94,7 @@ Carried over from Day 2:
 - [ ] No new features. **[YOU]** Submit Google Form by 2 PM.
 
 ## Licensing (revisit before submitting)
-- [ ] GSAP (`gsap`, `@gsap/react`): free to use, but its licence is not open source, and the brief bans closed-source libraries. Swap to Motion (MIT) or plain CSS, then update README decision 5 and ARCHITECTURE.
+- [x] GSAP removed (20 Dec): replaced by the Web Animations API in `src/lib/motion.ts`; README decision 5 and ARCHITECTURE updated.
 - [ ] Re-check the licence of every runtime dependency after any change.
 
 ## Required files

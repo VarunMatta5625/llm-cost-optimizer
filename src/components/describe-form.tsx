@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { LineEditor, type Fill } from "./line-editor";
-import { loadGsap } from "@/lib/motion";
+import { tween } from "@/lib/motion";
 import { stepsFor, shownAfter } from "@/lib/fill";
 import { MAX_LINES, newDraft, lineName, type Draft } from "@/lib/workload";
 import { updateDrafts, useDrafts } from "@/lib/workload-store";
@@ -46,26 +46,22 @@ export function DescribeForm({ reading = false, filling = null, onFilled }: { re
   useEffect(() => {
     if (!filling) return;
     const steps = stepsFor(filling.drafts);
-    let cancelled = false;
-    let stop = () => {};
-    loadGsap().then((gsap) => {
-      if (cancelled) return;
-      const progress = { n: 0 };
-      setFill(shownAfter(steps, 0));
-      const tween = gsap.to(progress, {
-        n: steps.length,
-        duration: steps.length * 0.075,
-        ease: "none",
-        onUpdate: () => setFill(shownAfter(steps, Math.floor(progress.n))),
-        onComplete: () => {
-          setFill(null);
-          onFilled?.();
-        },
-      });
-      stop = () => tween.kill();
+    // Until the first step lands, `view` below already shows the empty fields.
+    let shown = 0;
+    const stop = tween({
+      duration: steps.length * 75,
+      onUpdate: (p) => {
+        const n = Math.floor(p * steps.length);
+        if (n === shown) return;
+        shown = n;
+        setFill(shownAfter(steps, n));
+      },
+      onDone: () => {
+        setFill(null);
+        onFilled?.();
+      },
     });
     return () => {
-      cancelled = true;
       stop();
       setFill(null);
     };

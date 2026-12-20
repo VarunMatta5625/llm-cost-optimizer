@@ -49,7 +49,7 @@ The visitor's calculation runs in the browser. The server reads English into lin
 - **Neon Postgres over the HTTP driver.** Serverless-friendly (no pool to exhaust). The driver cannot hold a transaction open, so each guard is one atomic SQL statement.
 - **Plain code for the maths, an LLM only for reading.** The same inputs always give the same answer, tests can pin it, and the LLM's cost is one small call per report.
 - **Gemini Flash-Lite.** Cheap ($0.30 in, $2.50 out per million tokens), supports structured output and has a free tier. I did not benchmark other models for this job; `LLM_MODEL` swaps it.
-- **GSAP** for the three entrance animations, loaded only where used and skipped under `prefers-reduced-motion`.
+- **Native browser animation** (Web Animations API and `requestAnimationFrame`, in `src/lib/motion.ts`) for the entrance animations, so there is no animation dependency and nothing to download. All are skipped under `prefers-reduced-motion`.
 
 ## Keeping LLM cost and latency bounded
 

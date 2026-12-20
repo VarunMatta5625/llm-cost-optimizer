@@ -204,5 +204,5 @@ python3 -m unittest discover -s poc -v
 ## Not covered by automated tests
 
 The React screens (Describe, Review, Results, the shared report, the calculate switch), the preview images and the
-GSAP animations are checked by hand in a browser and by Lighthouse; there are no component or end-to-end tests.
+animations are checked by hand in a browser and by Lighthouse; there are no component or end-to-end tests.
 

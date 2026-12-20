@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { catalog } from "@/lib/engine/catalog";
 import type { IntakeLine } from "@/lib/intake/parse";
-import { loadGsap, prefersReducedMotion } from "@/lib/motion";
+import { EASE, prefersReducedMotion } from "@/lib/motion";
 import { draftsFromIntake } from "@/lib/workload";
 import { saveDrafts } from "@/lib/workload-store";
 import { DescribeForm, type Filling } from "./describe-form";
@@ -25,14 +25,10 @@ export function DescribeCard({ aiEnabled }: { aiEnabled: boolean }) {
   const blocked = !aiEnabled || empty || over || busy;
 
   useEffect(() => {
-    if (slideRun === 0 || prefersReducedMotion()) return;
-    let tween: { kill: () => void } | undefined;
-    loadGsap().then((gsap) => {
-      if (formPanel.current) {
-        tween = gsap.fromTo(formPanel.current, { x: 56, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.5, ease: "power3.out", clearProps: "transform,opacity,visibility" });
-      }
-    });
-    return () => tween?.kill();
+    const panel = formPanel.current;
+    if (slideRun === 0 || !panel || prefersReducedMotion()) return;
+    const slide = panel.animate([{ opacity: 0, transform: "translateX(56px)" }, {}], { duration: 500, easing: EASE.out3, fill: "backwards" });
+    return () => slide.cancel();
   }, [slideRun]);
 
   async function estimate() {

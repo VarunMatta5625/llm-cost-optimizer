@@ -1,14 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useRef } from "react";
-import gsap from "gsap";
-import { useGSAP } from "@gsap/react";
+import { useLayoutEffect, useMemo, useRef } from "react";
 import { catalog } from "@/lib/engine/catalog";
 import { analyse } from "@/lib/engine/engine";
 import type { Line } from "@/lib/engine/line";
 import { barStatus, QUIET_COPY, quietReason, usd } from "@/lib/results-model";
-import { prefersReducedMotion } from "@/lib/motion";
+import { EASE, easeOutQuad, prefersReducedMotion, tween } from "@/lib/motion";
 import { lineName, validateDraft } from "@/lib/workload";
 import { useDrafts } from "@/lib/workload-store";
 import { Footer, formatChecked } from "./footer";
@@ -22,8 +20,6 @@ import { Waterfall } from "./results/waterfall";
 
 /** Inputs a visitor can have guessed per line: the six typed fields, task and quality. */
 const INPUTS_PER_LINE = 8;
-
-gsap.registerPlugin(useGSAP);
 
 export function ResultsClient() {
   const drafts = useDrafts();
@@ -42,25 +38,43 @@ export function ResultsClient() {
 
   // The entrance: headline pops, the savings figure counts up, bars grow, cards rise.
   // Final values are already in the page, so skipping this (reduced motion) loses nothing.
-  useGSAP(
-    () => {
-      if (!ready || prefersReducedMotion()) return;
-      const count = page.current?.querySelector<HTMLElement>("[data-count]");
-      const target = Number(count?.dataset.count ?? 0);
-      const figure = { v: 0 };
-      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-      tl.from("[data-bam=top]", { autoAlpha: 0, duration: 0.3 })
-        .from("[data-bam=headline]", { autoAlpha: 0, y: 28, scale: 0.94, transformOrigin: "0 50%", duration: 0.6, ease: "back.out(1.8)" }, 0.05)
-        .to(figure, { v: target, duration: 1.1, ease: "power2.out", onUpdate: () => { if (count) count.textContent = `$${Math.round(figure.v).toLocaleString("en-US")}`; }, onComplete: () => { if (count) count.textContent = `$${target.toLocaleString("en-US")}`; } }, 0.1)
-        .from("[data-bam=panel]", { autoAlpha: 0, y: 24, duration: 0.45 }, 0.25)
-        .from("[data-bar]", { scaleY: 0, duration: 0.75, ease: "power4.out", stagger: 0.09 }, 0.4)
-        .from("[data-bar-x]", { scaleX: 0, duration: 0.75, ease: "power4.out", stagger: 0.09 }, 0.4)
-        .from("[data-bar-label]", { autoAlpha: 0, y: 8, duration: 0.3, stagger: 0.09 }, 0.75)
-        .from("[data-card]", { autoAlpha: 0, y: 36, duration: 0.55, stagger: 0.1 }, 0.8)
-        .from("[data-bam=cta]", { autoAlpha: 0, y: 24, duration: 0.5 }, ">-0.2");
-    },
-    { scope: page, dependencies: [ready] },
-  );
+  // Each animation uses fill: "backwards", so it holds its start state through its delay and leaves no style behind.
+  useLayoutEffect(() => {
+    const root = page.current;
+    if (!ready || !root || prefersReducedMotion()) return;
+    const stops: Array<() => void> = [];
+    const rise = (selector: string, from: Keyframe, o: { at: number; duration: number; ease: string; stagger?: number }) => {
+      root.querySelectorAll<HTMLElement>(selector).forEach((el, i) => {
+        const animation = el.animate([from, {}], { duration: o.duration * 1000, delay: (o.at + i * (o.stagger ?? 0)) * 1000, easing: o.ease, fill: "backwards" });
+        stops.push(() => animation.cancel());
+      });
+    };
+
+    const count = root.querySelector<HTMLElement>("[data-count]");
+    const target = Number(count?.dataset.count ?? 0);
+    if (count) {
+      stops.push(
+        tween({
+          duration: 1100,
+          delay: 100,
+          ease: easeOutQuad,
+          onUpdate: (p) => { count.textContent = `$${Math.round(target * p).toLocaleString("en-US")}`; },
+        }),
+      );
+    }
+
+    const cards = root.querySelectorAll("[data-card]").length;
+    rise("[data-bam=top]", { opacity: 0 }, { at: 0, duration: 0.3, ease: EASE.out3 });
+    rise("[data-bam=headline]", { opacity: 0, transform: "translateY(28px) scale(0.94)", transformOrigin: "0 50%" }, { at: 0.05, duration: 0.6, ease: EASE.back });
+    rise("[data-bam=panel]", { opacity: 0, transform: "translateY(24px)" }, { at: 0.25, duration: 0.45, ease: EASE.out3 });
+    rise("[data-bar]", { transform: "scaleY(0)" }, { at: 0.4, duration: 0.75, ease: EASE.out4, stagger: 0.09 });
+    rise("[data-bar-x]", { transform: "scaleX(0)" }, { at: 0.4, duration: 0.75, ease: EASE.out4, stagger: 0.09 });
+    rise("[data-bar-label]", { opacity: 0, transform: "translateY(8px)" }, { at: 0.75, duration: 0.3, ease: EASE.out3, stagger: 0.09 });
+    rise("[data-card]", { opacity: 0, transform: "translateY(36px)" }, { at: 0.8, duration: 0.55, ease: EASE.out3, stagger: 0.1 });
+    rise("[data-bam=cta]", { opacity: 0, transform: "translateY(24px)" }, { at: 0.8 + Math.max(cards - 1, 0) * 0.1 + 0.55 - 0.2, duration: 0.5, ease: EASE.out3 });
+
+    return () => stops.forEach((stop) => stop());
+  }, [ready]);
 
   if (drafts === null) return <div className="min-h-[60vh]" aria-busy="true" />;
   if (!calc) {

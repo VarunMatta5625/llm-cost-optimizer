@@ -49,6 +49,9 @@ export function HowCalculated() {
             ))}
           </ul>
           <p>
+            Quality scores are the Artificial Analysis Intelligence Index v5.0.2, a snapshot from 16 Dec; the site has since moved to v5.1, so some scores differ by a few points.
+          </p>
+          <p>
             Every price with its date is in <a className="underline" href={`${REPO_URL}/blob/main/PRICING_SOURCES.md`} target="_blank" rel="noopener noreferrer">PRICING_SOURCES.md</a>, and
             every quality placement with its benchmark link is in <a className="underline" href={`${REPO_URL}/blob/main/MODEL_TIERS.md`} target="_blank" rel="noopener noreferrer">MODEL_TIERS.md</a>.
           </p>

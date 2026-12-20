@@ -174,13 +174,13 @@
     {
       "id": "google",
       "name": "Google (Gemini)",
-      "pricing_url": "https://ai.google.dev/gemini-api/docs/pricing",
-      "cache_url": "https://ai.google.dev/gemini-api/docs/caching",
+      "pricing_url": "https://aistudio.google.com/docs/pricing",
+      "cache_url": "https://aistudio.google.com/docs/caching",
       "cache_min_tokens": 4096,
       "batch": {
         "multiplier": 0.5,
         "stacks_with_cache": true,
-        "source": "https://ai.google.dev/gemini-api/docs/pricing"
+        "source": "https://aistudio.google.com/docs/pricing"
       },
       "notes": [
         "Implicit caching has no write surcharge today. From 2027-01-12 cache writes on Gemini 4 cost 1.25x base input.",
@@ -256,8 +256,9 @@
         "source": "https://docs.mistral.ai/inference/pricing"
       },
       "notes": [
-        "No generalist 'Medium' model is listed, so Mistral Small 4 is treated as mid and Ministral 3 3B as smallest.",
-        "No cached-input price is listed for Small 4 or Ministral, so no caching savings are assumed."
+        "No generalist 'Medium' model is listed, so Mistral Small 4 is treated as mid and Ministral 3 (3B) as smallest.",
+        "The pricing page lists no cached-input price for Mistral Small 4 or Ministral 3 (3B), so no caching savings are assumed for them.",
+        "Mistral 5 Nano and Mistral 5 Flash appear on the pricing page (checked 2026-12-20) but are not included: Artificial Analysis has no page for them yet, so they cannot be placed against a quality bar."
       ],
       "models": [
         {
@@ -302,7 +303,7 @@
         "note": "No batch API. Off-peak hours are half price, so delayable traffic is scheduled off-peak."
       },
       "notes": [
-        "Peak rates are used. This is cautious when DeepSeek is the suggested model, but overstates current spend (and so savings) for a team already on DeepSeek, since most hours are off-peak.",
+        "Peak rates are used. Peak is only 01:00-04:00 and 06:00-10:00 UTC on weekdays (not Chinese public holidays); every other hour is half price. That is cautious when DeepSeek is the suggested model, but overstates current spend (and so savings) for a team already on DeepSeek.",
         "Only two models are sold: there is no separate mid tier."
       ],
       "models": [

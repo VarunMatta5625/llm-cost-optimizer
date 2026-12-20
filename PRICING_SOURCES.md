@@ -37,18 +37,18 @@ Generated from `data/pricing.json` by `python3 poc/optimizer.py --docs`.
 - Note: Haiku 5.5 has higher rates for prompts over 100,000 tokens.
 
 ## Google (Gemini)
-- Gemini 4 Carbon: input $4 / output $20 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-16
-- Prompt caching: write $4 / read $0.2 per 1M tokens — https://ai.google.dev/gemini-api/docs/caching — checked 2026-12-16
-- Gemini 4 Neon: input $3 / output $15 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-16
-- Prompt caching: write $3 / read $0.15 per 1M tokens — https://ai.google.dev/gemini-api/docs/caching — checked 2026-12-16
-- Gemini 4 Hydrogen: input $1.5 / output $7.5 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-16
-- Prompt caching: write $1.5 / read $0.075 per 1M tokens — https://ai.google.dev/gemini-api/docs/caching — checked 2026-12-16
-- Gemini 3.5 Flash-Lite: input $0.3 / output $2.5 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-16
-- Prompt caching: write $0.3 / read $0.03 per 1M tokens — https://ai.google.dev/gemini-api/docs/caching — checked 2026-12-16
-- Gemini 3.1 Flash-Lite: input $0.25 / output $1.5 per 1M tokens — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-16
-- Prompt caching: write $0.25 / read $0.025 per 1M tokens — https://ai.google.dev/gemini-api/docs/caching — checked 2026-12-16
-- Batch: 50% of standard price, stacks with caching — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-16
-- Minimum cacheable prefix: 4,096 tokens — https://ai.google.dev/gemini-api/docs/caching — checked 2026-12-16
+- Gemini 4 Carbon: input $4 / output $20 per 1M tokens — https://aistudio.google.com/docs/pricing — checked 2026-12-16
+- Prompt caching: write $4 / read $0.2 per 1M tokens — https://aistudio.google.com/docs/caching — checked 2026-12-16
+- Gemini 4 Neon: input $3 / output $15 per 1M tokens — https://aistudio.google.com/docs/pricing — checked 2026-12-16
+- Prompt caching: write $3 / read $0.15 per 1M tokens — https://aistudio.google.com/docs/caching — checked 2026-12-16
+- Gemini 4 Hydrogen: input $1.5 / output $7.5 per 1M tokens — https://aistudio.google.com/docs/pricing — checked 2026-12-16
+- Prompt caching: write $1.5 / read $0.075 per 1M tokens — https://aistudio.google.com/docs/caching — checked 2026-12-16
+- Gemini 3.5 Flash-Lite: input $0.3 / output $2.5 per 1M tokens — https://aistudio.google.com/docs/pricing — checked 2026-12-16
+- Prompt caching: write $0.3 / read $0.03 per 1M tokens — https://aistudio.google.com/docs/caching — checked 2026-12-16
+- Gemini 3.1 Flash-Lite: input $0.25 / output $1.5 per 1M tokens — https://aistudio.google.com/docs/pricing — checked 2026-12-16
+- Prompt caching: write $0.25 / read $0.025 per 1M tokens — https://aistudio.google.com/docs/caching — checked 2026-12-16
+- Batch: 50% of standard price, stacks with caching — https://aistudio.google.com/docs/pricing — checked 2026-12-16
+- Minimum cacheable prefix: 4,096 tokens — https://aistudio.google.com/docs/caching — checked 2026-12-16
 - Note: Implicit caching has no write surcharge today. From 2027-01-12 cache writes on Gemini 4 cost 1.25x base input.
 - Note: The 4,096-token minimum is documented for Gemini 4 models; it is assumed for the Flash-Lite models.
 
@@ -59,8 +59,9 @@ Generated from `data/pricing.json` by `python3 poc/optimizer.py --docs`.
 - Ministral 3 (3B): input $0.1 / output $0.1 per 1M tokens — https://docs.mistral.ai/inference/pricing — checked 2026-12-16
 - Batch: 50% of standard price, stacks with caching — https://docs.mistral.ai/inference/pricing — checked 2026-12-16
 - Minimum cacheable prefix: 64 tokens — https://docs.mistral.ai/inference/conversations/advanced/prompt-caching — checked 2026-12-16
-- Note: No generalist 'Medium' model is listed, so Mistral Small 4 is treated as mid and Ministral 3 3B as smallest.
-- Note: No cached-input price is listed for Small 4 or Ministral, so no caching savings are assumed.
+- Note: No generalist 'Medium' model is listed, so Mistral Small 4 is treated as mid and Ministral 3 (3B) as smallest.
+- Note: The pricing page lists no cached-input price for Mistral Small 4 or Ministral 3 (3B), so no caching savings are assumed for them.
+- Note: Mistral 5 Nano and Mistral 5 Flash appear on the pricing page (checked 2026-12-20) but are not included: Artificial Analysis has no page for them yet, so they cannot be placed against a quality bar.
 
 ## DeepSeek
 - DeepSeek V4 Pro: input $1.32 / output $3.96 per 1M tokens — https://api-docs.deepseek.com/quick_start/pricing/ — checked 2026-12-16
@@ -69,7 +70,7 @@ Generated from `data/pricing.json` by `python3 poc/optimizer.py --docs`.
 - Prompt caching: write $0.3 / read $0.006 per 1M tokens — https://api-docs.deepseek.com/quick_start/pricing/ — checked 2026-12-16
 - Batch: 50% of standard price, stacks with caching — https://api-docs.deepseek.com/quick_start/pricing/ — checked 2026-12-16
   - No batch API. Off-peak hours are half price, so delayable traffic is scheduled off-peak.
-- Note: Peak rates are used. This is cautious when DeepSeek is the suggested model, but overstates current spend (and so savings) for a team already on DeepSeek, since most hours are off-peak.
+- Note: Peak rates are used. Peak is only 01:00-04:00 and 06:00-10:00 UTC on weekdays (not Chinese public holidays); every other hour is half price. That is cautious when DeepSeek is the suggested model, but overstates current spend (and so savings) for a team already on DeepSeek.
 - Note: Only two models are sold: there is no separate mid tier.
 
 ## Together AI

@@ -848,6 +848,7 @@ def write_docs(root: Path = ROOT) -> None:
     catalog = load_catalog(root)
     out = ["# Model tiers", "",
            f"Benchmark: {tiers['benchmark']}, checked {tiers['checked']}.",
+           *([f"Note: {tiers['snapshot_note']}"] if "snapshot_note" in tiers else []),
            "Generated from `data/tiers.json` by `python3 poc/optimizer.py --docs`."]
     for task in TASKS:
         bar = tiers["min_score"][task]

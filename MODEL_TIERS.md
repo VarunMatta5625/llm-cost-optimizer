@@ -1,6 +1,7 @@
 # Model tiers
 
-Benchmark: Artificial Analysis Intelligence Index (highest listed reasoning effort), checked 2026-12-16.
+Benchmark: Artificial Analysis Intelligence Index v5.0.2 (highest listed reasoning effort), checked 2026-12-16.
+Note: Scores are a snapshot from 2026-12-16 on v5.0.2. The site moved to v5.1 on 2026-12-18, where some scores differ by a few points (Claude Haiku 5.5 shows 34 there, 37 here). They were not re-scored, so a line near a bar could land on the other side of it.
 Generated from `data/tiers.json` by `python3 poc/optimizer.py --docs`.
 
 ## chat

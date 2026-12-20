@@ -81,12 +81,12 @@ Carried over from Day 2:
 - [ ] End-to-end check on deployed URL.
 
 ## Day 6 — Sun 20 Dec: polish, documents, verification
-- [ ] Visual polish, mobile; Lighthouse mobile 85 / 90 / 90.
+- [x] Visual polish, mobile; Lighthouse mobile 85 / 90 / 90. (20 Dec live: home 100/100/100, Results with data 99/100/100; shared report not re-run.)
 - [ ] CUSTOMER_CONVERSATIONS.md (3 × 150-300 words, 3+ quotes each).
 - [x] LANDING_COPY.md, GTM.md (300-700), UNIT_ECONOMICS.md (300-700), METRICS.md (200-500). (Drafts 17 Dec with stated assumptions; **[YOU]** correct them with what the interviews show.)
 - [x] ARCHITECTURE.md incl. diagram, abuse protection, cap behaviour, 10k reports/day. (Draft 17 Dec; update when the share page ships.)
 - [ ] README.md with screenshots, demo video link, 5 decisions (decisions written 17 Dec). **[YOU]** record video.
-- [ ] TESTS.md. RETRO.md (5 × 150-400 words) **[YOU]** from real notes.
+- [x] TESTS.md (102 tests listed). [ ] RETRO.md (5 × 150-400 words) **[YOU]** from real notes.
 - [ ] Fresh clone check; manual failure-path tests; secret scan; spot-check 5 prices; `wc -w *.md`.
 - [ ] BUILD_LOG Day 6; CI green.
 

@@ -55,7 +55,7 @@ export function selection(report: Report, index: number | null): Selection {
   return { ...source, saving, optimised, committed: optimised * COMMITTED_DISCOUNT };
 }
 
-export type BarKind = "total" | "step" | "dash" | "gap";
+export type BarKind = "total" | "step" | "dash";
 
 export interface WaterfallBar {
   label: string;
@@ -97,7 +97,6 @@ export function waterfallBars(sel: Selection): WaterfallBar[] {
   });
   bars.push({ label: "Optimised", note: "end total", kind: "total", amount: optimised, low: 0, high: optimised, level: null });
   if (saves(sel.committed)) {
-    bars.push({ label: "", note: "", kind: "gap", amount: 0, low: 0, high: 0, level: null });
     bars.push({ label: "Committed", note: "assumption, not in totals", kind: "dash", amount: sel.committed, low: optimised - sel.committed, high: optimised, level: null });
   }
   return bars;
@@ -174,8 +173,8 @@ export const QUIET_COPY: Record<QuietReason, { yours: string; theirs: string; ti
     title: "Little to save",
   },
   belowBar: {
-    yours: "There is little to save, and at least one line uses a model not shown to meet the quality bar you asked for.",
-    theirs: "There is little to save, and at least one line uses a model not shown to meet its quality bar.",
+    yours: "There is little to save. For at least one of your lines we can't show a cheaper model that is as good.",
+    theirs: "There is little to save. For at least one line we can't show a cheaper model that is as good.",
     title: "Little to save",
   },
 };
@@ -218,6 +217,11 @@ export function pointChange(r: LineResult, catalog: Catalog): number | null {
   const from = catalog.models[r.line.model].score;
   const to = catalog.models[r.plan.parts[0][0]].score;
   return from === null || to === null || r.plan.kind === "keep" ? null : to - from;
+}
+
+/** "18 benchmark points lower", so a bare number never has to be decoded. */
+export function pointsText(delta: number): string {
+  return `${Math.abs(delta)} benchmark points ${delta < 0 ? "lower" : "higher"}`;
 }
 
 /** What the option that was not picked would have done, or why it was not used. */
@@ -291,7 +295,7 @@ export function topOptions(r: LineResult, catalog: Catalog): TopOption[] {
     const move = isToday
       ? "No model change"
       : `${m.provider === today.provider ? "Stay on" : "Move to"} ${m.provider}`;
-    const points = delta === null || isToday ? "" : `; ${delta > 0 ? "+" : delta < 0 ? "−" : "±"}${Math.abs(delta)} points`;
+    const points = delta === null || isToday || delta === 0 ? "" : `; ${pointsText(delta)}`;
     const levers = isToday ? "; caching and batch only" : "";
     return {
       name: isToday ? `${m.name} (today)` : m.name,

@@ -26,6 +26,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
         figure={`${usd(report.savings)}/month`}
         detail={`${usd(report.current)} today, ${usd(report.optimised)} optimised · ${usd(report.savings * 12)} a year`}
         footnote={models}
+        compare={{ current: report.current, optimised: report.optimised }}
       />
     ) : (
       <OgCard kicker="LLM API costs checked" figure={QUIET_COPY[quiet].title} detail={`${usd(report.current)} a month`} footnote={models} />

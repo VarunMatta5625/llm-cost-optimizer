@@ -34,22 +34,25 @@ export function ResultsCta({ quiet, savings, committedExtra, models, createLink 
 
   const copy = {
     call: {
-      title: "Keep more of it with Meterline",
-      body: `Everything above you can do yourself. Meterline's committed-capacity pricing is the next layer: at a flat 20% off list price (our assumption, not a quote) it would take roughly a further ${usd(committedExtra)} a month off the optimised bill. A short call checks your numbers against a real invoice and says what is realistic.`,
-      button: "Book a call",
+      title: "Want help capturing this?",
+      body: `Everything above you can do yourself. Meterline can help you put it in place: a routing gateway that sends each request to the cheapest model that can handle it, with committed-capacity pricing on top. At a flat 20% off list price (our assumption, not a quote) that is roughly a further ${usd(committedExtra)} a month. A short call checks your numbers against a real invoice and says what is realistic.`,
+      note: "There is no calendar yet: we reply by email to find a time. We keep your email for that and nothing else.",
+      button: "Request a call",
       done: "Thanks. We will email you to find a time.",
     },
     alerts: {
       title: "Join the price-drop list for your stack",
-      body: "Providers cut prices often. Leave your email to hear if a change would move this estimate. Automatic alerts are not built yet.",
-      button: "Tell me when prices drop",
-      done: "Done. You are on the price-drop list.",
+      body: "Providers cut prices often. Leave your email to join the price-drop list. Alerts are not automatic yet, so for now this puts you on the list for when they are.",
+      note: "We keep your email for price-drop alerts and nothing else.",
+      button: "Join the price-drop list",
+      done: "Done. You are on the price-drop list. Alerts are not automatic yet.",
     },
     quiet: {
       title: "Nothing much to save today",
-      body: `${QUIET_COPY[quiet ?? "small"].yours} Prices move often, though. Leave your email to join the price-drop list. Automatic alerts are not built yet.`,
-      button: "Tell me when prices drop",
-      done: "Done. You are on the price-drop list.",
+      body: `${QUIET_COPY[quiet ?? "small"].yours} Prices move often, though. Leave your email to join the price-drop list. Alerts are not automatic yet.`,
+      note: "We keep your email for price-drop alerts and nothing else.",
+      button: "Join the price-drop list",
+      done: "Done. You are on the price-drop list. Alerts are not automatic yet.",
     },
   }[band];
 
@@ -142,7 +145,7 @@ export function ResultsCta({ quiet, savings, committedExtra, models, createLink 
             >
               {status === "sending" ? "Sending…" : copy.button}
             </button>
-            <p className="text-xs text-faint">Saves this report at a link anyone you send it to can open. We keep your email to reply and for nothing else. No account needed.</p>
+            <p className="max-w-[520px] text-xs text-faint">{copy.note} Your report is also saved at a link anyone you send it to can open. No account needed.</p>
           </div>
           <p role="alert" className="text-sm text-bad empty:hidden">{error}</p>
         </form>

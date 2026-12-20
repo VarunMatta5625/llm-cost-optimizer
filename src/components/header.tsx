@@ -9,8 +9,8 @@ const Logo = ({ size }: { size: number }) => (
   </svg>
 );
 
-/** Without a step (a shared report) the progress trail is left out. */
-export function Header({ step }: { step?: 1 | 2 | 3 }) {
+/** Without a step (a shared report, a missing page) the progress trail is left out; `label` names the page instead. */
+export function Header({ step, label }: { step?: 1 | 2 | 3; label?: string }) {
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-bg md:static">
       {/* Phone: one compact row, with the extras in a menu. */}
@@ -19,7 +19,7 @@ export function Header({ step }: { step?: 1 | 2 | 3 }) {
           <Logo size={20} />
           <span className="truncate text-[15px] font-semibold">LLM Cost Optimizer</span>
         </Link>
-        <span className="ml-auto whitespace-nowrap text-xs text-muted">{step ? `Step ${step} of 3` : "Shared report"}</span>
+        <span className="ml-auto whitespace-nowrap text-xs text-muted">{step ? `Step ${step} of 3` : label}</span>
         <details className="group">
           <summary aria-label="Menu" className="flex size-11 items-center justify-center rounded-lg">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>

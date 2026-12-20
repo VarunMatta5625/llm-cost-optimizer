@@ -85,7 +85,7 @@ async function SharedReport({ id }: { id: string }) {
 export default function SharedReportPage({ params }: PageProps<"/r/[id]">) {
   return (
     <>
-      <Header />
+      <Header label="Shared report" />
       <Suspense fallback={<main className="min-h-[60vh]" aria-busy="true" />}>
         {params.then(({ id }) => (
           <SharedReport id={id} />

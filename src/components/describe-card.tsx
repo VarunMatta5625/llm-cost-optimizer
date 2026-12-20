@@ -22,6 +22,7 @@ export function DescribeCard({ aiEnabled }: { aiEnabled: boolean }) {
   // Bumped when an estimate starts, so the form panel slides in even if it was already open.
   const [slideRun, setSlideRun] = useState(0);
   const formPanel = useRef<HTMLDivElement>(null);
+  const failureBox = useRef<HTMLDivElement>(null);
   const blocked = !aiEnabled || empty || over || busy;
 
   useEffect(() => {
@@ -30,6 +31,13 @@ export function DescribeCard({ aiEnabled }: { aiEnabled: boolean }) {
     const slide = panel.animate([{ opacity: 0, transform: "translateX(56px)" }, {}], { duration: 500, easing: EASE.out3, fill: "backwards" });
     return () => slide.cancel();
   }, [slideRun]);
+
+  // On a phone the message lands below the screen, so bring it into view and to the screen reader.
+  useEffect(() => {
+    if (!failure) return;
+    failureBox.current?.focus({ preventScroll: true });
+    failureBox.current?.scrollIntoView({ block: "nearest", behavior: prefersReducedMotion() ? "auto" : "smooth" });
+  }, [failure]);
 
   async function estimate() {
     setBusy(true);
@@ -62,6 +70,7 @@ export function DescribeCard({ aiEnabled }: { aiEnabled: boolean }) {
   }
 
   return (
+    <>
     <section
       aria-label="Describe your workload"
       className="flex flex-col gap-4 rounded-[20px] border border-line bg-panel p-5"
@@ -158,10 +167,10 @@ export function DescribeCard({ aiEnabled }: { aiEnabled: boolean }) {
           </div>
         )}
         {failure && (
-          <div role="alert" className="flex flex-wrap items-center gap-4 rounded-[14px] border border-line bg-bad-bg px-4 py-3.5">
+          <div ref={failureBox} tabIndex={-1} role="alert" className="flex flex-wrap items-center gap-4 rounded-[14px] border border-line bg-bad-bg px-4 py-3.5">
             <div className="min-w-0 flex-1 basis-80">
               <div className="font-semibold">We couldn’t read that.</div>
-              <div className="text-sm text-muted">{failure} Nothing was calculated.</div>
+              <div className="text-sm text-muted">{failure}</div>
             </div>
             <button
               type="button"
@@ -181,5 +190,19 @@ export function DescribeCard({ aiEnabled }: { aiEnabled: boolean }) {
         )}
       </div>
     </section>
+    {mode === "describe" && (
+        <p className="-mt-3 flex items-start gap-2 text-[13px] text-faint">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" className="mt-[3px] flex-none">
+            <rect x="5" y="11" width="14" height="9" rx="2" />
+            <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+          </svg>
+          <span>
+            Your text goes to an AI model only to pull out the numbers. We don&apos;t save it, but
+            the AI provider may process it under its own terms. Don&apos;t paste real prompts, API
+            keys or customer data.
+          </span>
+        </p>
+    )}
+    </>
   );
 }

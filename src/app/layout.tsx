@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
@@ -10,8 +10,16 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   twitter: { card: "summary_large_image" },
   title: "LLM Cost Optimizer | Meterline",
+  applicationName: "LLM Cost Optimizer",
   description:
     "Describe your LLM usage and see what you could save, priced from official provider pricing.",
+};
+
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#121214" },
+    { media: "(prefers-color-scheme: light)", color: "#f3f2ee" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

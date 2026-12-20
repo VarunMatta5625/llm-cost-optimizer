@@ -1,6 +1,6 @@
 import { catalog } from "@/lib/engine/catalog";
 import type { LineResult } from "@/lib/engine/engine";
-import { alternativeNote, pointChange, recommendedName, topOptions, usd, volumeText, whyText } from "@/lib/results-model";
+import { alternativeNote, pointChange, pointsText, recommendedName, topOptions, usd, volumeText, whyText } from "@/lib/results-model";
 import { InferredBadge } from "../line-editor";
 import { Scatter } from "./scatter";
 
@@ -31,7 +31,7 @@ export function LineCard({ r, name, qualityInferred }: { r: LineResult; name: st
           <div className="text-sm">{recommendedName(r, catalog)}</div>
           <div className="font-mono text-sm text-muted">
             {usd(r.plan.cost.final)} a month
-            {delta !== null && <span className="ml-2 font-sans text-xs text-faint">{delta < 0 ? "−" : "+"}{Math.abs(delta)} points</span>}
+            {delta !== null && delta !== 0 && <span className="ml-2 font-sans text-xs text-faint">{pointsText(delta)}</span>}
           </div>
         </div>
       </div>
@@ -65,8 +65,14 @@ export function LineCard({ r, name, qualityInferred }: { r: LineResult; name: st
               </li>
             ))}
           </ul>
-          <div className="mt-2"><Scatter r={r} /></div>
-          <p className="mt-1 text-xs text-faint">One general benchmark, not a test on your task. Test before switching. Models without a score are never plotted or recommended.</p>
+          <p className="mt-1 text-xs text-faint">Quality is one general benchmark, not a test on your task. Test before switching. Models without a score are never recommended.</p>
+          <details className="mt-2">
+            <summary className="flex min-h-11 items-center justify-between text-sm text-muted">
+              Show cost against quality
+              <svg className="chev flex-none" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+            </summary>
+            <Scatter r={r} />
+          </details>
         </details>
       )}
     </article>

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { catalog } from "./engine/catalog";
 import { analyse } from "./engine/engine";
 import type { Line } from "./engine/line";
-import {
+import { pointsText,
   alternativeNote,
   barStatus,
   quietReason,
@@ -103,7 +103,7 @@ describe("chart data", () => {
     const options = topOptions(sample.lines[0], catalog);
     expect(options.filter((o) => o.picked)).toHaveLength(1);
     expect(options[0].picked).toBe(true);
-    expect(options[0].tradeOff).toMatch(/points$/);
+    expect(options[0].tradeOff).toMatch(/benchmark points (lower|higher)$/);
   });
 });
 
@@ -160,5 +160,12 @@ describe("why there is little to save", () => {
     const cheapest = analyse([line(small)], catalog).lines[0].plan.parts[0][0];
     expect(reason({ ...small, model: cheapest })).toBe("efficient");
     expect(reason({})).toBeNull();
+  });
+});
+
+describe("points text", () => {
+  it("says which way a score moved, and what it is a score of", () => {
+    expect(pointsText(-18)).toBe("18 benchmark points lower");
+    expect(pointsText(4)).toBe("4 benchmark points higher");
   });
 });

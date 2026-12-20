@@ -27,7 +27,7 @@ const FIELDS: ReadonlyArray<{
   { key: "inputTokens", label: "Avg input tokens", placeholder: "e.g. 1,500", numeric: true },
   { key: "outputTokens", label: "Avg output tokens", placeholder: "e.g. 300", numeric: true },
   { key: "repeatPct", label: "Repeated prefix", placeholder: "0", suffix: "%", numeric: true },
-  { key: "waitPct", label: "Can wait up to 24 h", placeholder: "0", suffix: "%", numeric: true },
+  { key: "waitPct", label: "Can wait 24 h", placeholder: "0", suffix: "%", numeric: true },
 ];
 
 const HINTS: Partial<Record<FieldKey, string>> = {

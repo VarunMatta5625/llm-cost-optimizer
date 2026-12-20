@@ -19,7 +19,7 @@ export function Waterfall({ report }: { report: Report }) {
       <figure data-bam="panel" className="m-0 rounded-2xl border border-line bg-panel p-4 sm:p-6" aria-describedby="wf-sum">
         {/* Phone: the same numbers as rows, so nothing scrolls sideways. */}
         <ul aria-hidden="true" className="flex flex-col gap-3.5 md:hidden">
-          {bars.filter((b) => b.kind !== "gap").map((b) => {
+          {bars.map((b) => {
             const pctOf = (v: number) => `${(v / sel.current) * 100}%`;
             const dash = b.kind === "dash";
             const zero = b.kind === "step" && b.high - b.low < 1e-9;
@@ -50,8 +50,7 @@ export function Waterfall({ report }: { report: Report }) {
             <div aria-hidden="true" className="relative mt-6" style={{ height: H }}>
               {ticks.map((t) => <span key={t} className="absolute inset-x-0 border-t border-line" style={{ bottom: y(t) }} />)}
               <div className="absolute inset-0 grid gap-3.5" style={{ gridTemplateColumns: `repeat(${bars.length}, minmax(0, 1fr))` }}>
-                {bars.map((b, i) => {
-                  if (b.kind === "gap") return <div key={i} />;
+                {bars.map((b) => {
                   const zero = b.kind === "step" && b.high - b.low < 1e-9;
                   const fill =
                     b.kind === "total" ? "bg-[var(--total)]"
@@ -59,7 +58,7 @@ export function Waterfall({ report }: { report: Report }) {
                     : zero ? "bg-muted" : "bg-good";
                   return (
                     <div key={b.label} className="relative">
-                      <div data-bar className={`absolute inset-x-[12%] rounded ${fill}`} style={{ bottom: y(b.low), height: zero ? 2 : y(b.high - b.low), minHeight: 2, transformOrigin: "bottom" }} />
+                      <div data-bar className={`absolute inset-x-[12%] rounded ${fill}`} style={{ bottom: y(b.low), height: zero ? 2 : y(b.high - b.low), minHeight: 4, transformOrigin: "bottom" }} />
                       {b.level !== null && <span className="absolute left-[88%] w-[calc(24%+14px)] border-t border-dashed border-faint" style={{ bottom: y(b.level) }} />}
                       <span data-bar-label className="absolute -inset-x-1.5 text-center font-mono text-xs" style={{ bottom: `calc(${y(b.high)} + 6px)` }}>
                         {b.kind === "total" ? usd(b.amount) : usd(-b.amount)}

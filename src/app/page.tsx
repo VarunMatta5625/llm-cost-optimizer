@@ -15,9 +15,14 @@ const EXAMPLES = [
   ["Developer tools, 5 lines", "$9,800 → $6,050", "Routing easy reviews"],
 ] as const;
 
-const faq = (checked: string) =>
+const faq = (checked: string): ReadonlyArray<readonly [string, string | readonly string[]]> =>
   [
-    ["Is my data stored?", "Your description goes to an AI model only to pull out the numbers, and we don’t save the text. The AI provider may process it under its own terms. Your lines stay in your own browser until you share a report. If you ask for a call or price-drop emails, we keep your email, any details you type, the models on your lines and the rounded saving, to reply to you. If you share a report or leave your email on the results page, the workload numbers are saved so the link can show them. A shared report holds no email, company or line names."],
+    ["Is my data stored?", [
+      "Your description goes to an AI model only to pull out the numbers. We don’t save the text, but the AI provider may process it under its own terms.",
+      "Your workload lines stay in your own browser until you share a report or leave your email.",
+      "Share a report, or leave your email on the results page, and the workload numbers are saved so the link can show them. A shared report holds no email, company or line names.",
+      "Ask for a call or price-drop emails and we also keep your email, any details you type, the models on your lines and the rounded saving, to reply to you.",
+    ]],
     ["How accurate is this?", `Prices come from official provider pages, checked on ${checked}. Quality uses one general benchmark, not a test on your task, so test before switching. Values we had to guess are marked “inferred”; the closer your numbers, the closer the estimate.`],
     ["Does AI do the calculation?", "No. AI only reads your description. Pricing, caching, batch and routing are plain code: the same inputs always give the same answer."],
     ["Why is committed capacity shown apart?", "It is an assumed flat 20% discount that depends on a contract, so it is kept out of the totals. The totals are what you can do on your own."],
@@ -44,18 +49,6 @@ export default function Home() {
 
         <DescribeCard aiEnabled={aiEnabled} />
 
-        <p className="-mt-3 flex items-start gap-2 text-[13px] text-faint">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true" className="mt-[3px] flex-none">
-            <rect x="5" y="11" width="14" height="9" rx="2" />
-            <path d="M8 11V8a4 4 0 0 1 8 0v3" />
-          </svg>
-          <span>
-            Your text goes to an AI model only to pull out the numbers. We don&apos;t save it, but
-            the AI provider may process it under its own terms. Don&apos;t paste real prompts, API
-            keys or customer data.
-          </span>
-        </p>
-
         <section aria-labelledby="how" className="grid gap-4 pt-6 sm:grid-cols-3">
           <h2 id="how" className="text-[15px] font-semibold sm:col-span-3">How it works</h2>
           {HOW.map(([n, title, body]) => (
@@ -75,10 +68,10 @@ export default function Home() {
             </span>
           </div>
           <div className="grid gap-3 sm:grid-cols-3">
-            {EXAMPLES.map(([who, figure, note]) => (
-              <div key={who} className="flex flex-col gap-1.5 rounded-[14px] border border-dashed border-line p-4">
+            {EXAMPLES.map(([who, figure, note], i) => (
+              <div key={who} className={`${i > 0 ? "hidden sm:flex" : "flex"} flex-col gap-1.5 rounded-[14px] border border-dashed border-line p-4`}>
                 <span className="text-[13px] text-muted">{who}</span>
-                <span className="font-mono text-xl">{figure}</span>
+                <span className="text-xl font-medium tabular-nums">{figure}</span>
                 <span className="text-[13px] text-faint">{note}</span>
               </div>
             ))}
@@ -98,7 +91,13 @@ export default function Home() {
                   <path d="M6 9l6 6 6-6" />
                 </svg>
               </summary>
-              <p className="px-4 pb-4 text-sm text-muted">{a}</p>
+              {typeof a === "string" ? (
+                <p className="px-4 pb-4 text-sm text-muted">{a}</p>
+              ) : (
+                <ul className="flex list-disc flex-col gap-1.5 pb-4 pl-9 pr-4 text-sm text-muted">
+                  {a.map((point) => <li key={point}>{point}</li>)}
+                </ul>
+              )}
             </details>
           ))}
         </section>

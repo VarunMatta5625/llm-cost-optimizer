@@ -8,11 +8,11 @@ export function HeadlineStats({ current, optimised }: { current: number; optimis
     ["Saved a year", usd((current - optimised) * 12), "text-good"],
   ];
   return (
-    <dl data-bam="panel" className="grid gap-3 sm:grid-cols-3">
+    <dl data-bam="panel" className="grid gap-2.5 sm:grid-cols-3 sm:gap-3">
       {stats.map(([label, value, tone]) => (
-        <div key={label} className="rounded-2xl border border-line bg-panel px-4 py-3.5 sm:px-5">
+        <div key={label} className="flex items-baseline justify-between gap-3 rounded-2xl border border-line bg-panel px-4 py-3 sm:block sm:px-5 sm:py-3.5">
           <dt className="text-[13px] text-muted">{label}</dt>
-          <dd className={`font-mono text-[28px] leading-tight sm:text-[34px] ${tone}`}>{value}</dd>
+          <dd className={`text-2xl font-medium leading-tight tabular-nums tracking-[-0.01em] sm:text-[34px] ${tone}`}>{value}</dd>
         </div>
       ))}
     </dl>

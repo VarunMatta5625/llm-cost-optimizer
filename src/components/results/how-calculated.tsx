@@ -16,14 +16,25 @@ export function HowCalculated() {
     ["Routing", `The easy share goes to the cheapest model that clears the lowest bar for the task: ${TASKS.map((t) => `${name(t)} ${pctOf(catalog.easyShare[t])}`).join(", ")}. Never used on frontier lines. These shares are our assumptions: short, structured jobs are given more, and code and multi-step work less, because mistakes there cost more.`],
     ["Batch", "The share you said can wait 24 hours, at each provider's batch price."],
   ];
+  const [order, ...rest] = items;
   return (
     <section aria-labelledby="h-how" className="flex flex-col gap-3">
       <h2 id="h-how" className="text-lg font-semibold">How we calculated this</h2>
-      <dl className="grid gap-x-8 gap-y-4 text-sm md:grid-cols-2">
-        {items.map(([t, d]) => (
-          <div key={t}><dt className="font-medium">{t}</dt><dd className="mt-0.5 text-muted">{d}</dd></div>
-        ))}
-      </dl>
+      <div className="max-w-[820px] text-sm">
+        <h3 className="font-medium">{order[0]}</h3>
+        <p className="mt-0.5 text-muted">{order[1]}</p>
+      </div>
+      <details className="rounded-xl border border-line bg-panel">
+        <summary className="flex min-h-12 items-center justify-between gap-4 px-4 text-sm font-medium">
+          The assumptions behind each lever
+          <svg className="chev flex-none" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+        </summary>
+        <dl className="grid gap-x-8 gap-y-4 px-4 pb-4 text-sm md:grid-cols-2">
+          {rest.map(([t, d]) => (
+            <div key={t}><dt className="font-medium">{t}</dt><dd className="mt-0.5 text-muted">{d}</dd></div>
+          ))}
+        </dl>
+      </details>
       <details className="rounded-xl border border-line bg-panel">
         <summary className="flex min-h-12 items-center justify-between gap-4 px-4 text-sm font-medium">
           Sources

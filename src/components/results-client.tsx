@@ -5,7 +5,7 @@ import { useLayoutEffect, useMemo, useRef } from "react";
 import { catalog } from "@/lib/engine/catalog";
 import { analyse } from "@/lib/engine/engine";
 import type { Line } from "@/lib/engine/line";
-import { barStatus, QUIET_COPY, quietReason, usd } from "@/lib/results-model";
+import { barStatus, ctaBand, QUIET_COPY, quietReason, usd } from "@/lib/results-model";
 import { EASE, easeOutQuad, prefersReducedMotion, tween } from "@/lib/motion";
 import { lineName, validateDraft } from "@/lib/workload";
 import { useDrafts } from "@/lib/workload-store";
@@ -83,7 +83,7 @@ export function ResultsClient() {
         <h1 className="text-2xl font-semibold">Nothing to calculate yet</h1>
         <p className="text-muted">
           Add at least one complete workload line first.{" "}
-          <Link href="/review" className="underline">Go to Review</Link>
+          <Link href="/" className="underline">Describe your workload</Link>
         </p>
       </main>
     );
@@ -93,9 +93,13 @@ export function ResultsClient() {
   const inferred = drafts.reduce((n, d) => n + (d.confirmed ? 0 : d.inferred.length), 0);
   const pct = report.current > 0 ? Math.round((report.savings / report.current) * 100) : 0;
   const quiet = quietReason(report, catalog);
+  // Quality defaults to "good enough" when the visitor never said, so the claim has to say so.
+  const assumedBar = drafts.some((d) => !d.confirmed && d.inferred.includes("quality"));
   const claim = {
-    all: ", and still meet your quality bar on every line.",
-    routed: ", keeping your quality bar for all but the easy requests routed to a smaller model.",
+    all: assumedBar ? ", if the “good enough” quality bar we assumed is right for you." : ", and still meet your quality bar on every line.",
+    routed: assumedBar
+      ? ", if the quality bar we assumed is right for you, apart from easy requests routed to a smaller model."
+      : ", keeping your quality bar for all but the easy requests routed to a smaller model.",
     no: ".",
   }[barStatus(report, catalog)];
 
@@ -108,13 +112,22 @@ export function ResultsClient() {
         </p>
         <h1 id="h-top" data-bam="headline" className="max-w-[820px] text-[26px] font-semibold leading-tight tracking-[-0.015em] sm:text-[32px]">
           {!quiet ? (
-            <>You could save about <span aria-hidden="true" className="inline-grid tabular-nums"><span className="invisible [grid-area:1/1]">{usd(report.savings)}</span><span data-count={Math.round(report.savings)} className="text-right [grid-area:1/1]">{usd(report.savings)}</span></span><span className="sr-only">{usd(report.savings)}</span> a month, {usd(report.savings * 12)} a year <span className="text-good">({pct}%)</span>{claim}</>
+            <>You could save about <span aria-hidden="true" className="inline-grid tabular-nums"><span className="invisible [grid-area:1/1]">{usd(report.savings)}</span><span data-count={Math.round(report.savings)} className="text-right [grid-area:1/1]">{usd(report.savings)}</span></span><span className="sr-only">{usd(report.savings)}</span> a month <span className="text-good">({pct}%)</span>{claim}</>
           ) : (
             QUIET_COPY[quiet].yours
           )}
         </h1>
         <HeadlineStats current={report.current} optimised={report.optimised} />
         <ShareBar savings={report.savings} quiet={quiet} createLink={createLink} />
+        {ctaBand(report.savings) === "call" && (
+          <a href="#h-cta" className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-2xl border border-pri bg-panel px-4 py-3 text-sm no-underline sm:px-5">
+            <span>
+              <b className="font-semibold">A saving this size is worth checking against a real invoice.</b>{" "}
+              <span className="text-muted">Meterline can help you put it in place.</span>
+            </span>
+            <span className="font-medium underline">Talk to Meterline ↓</span>
+          </a>
+        )}
       </section>
 
       <Waterfall report={report} />

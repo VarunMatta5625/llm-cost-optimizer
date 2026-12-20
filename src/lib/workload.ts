@@ -183,7 +183,7 @@ export const TASK_LABEL: Record<Task, string> = {
 
 export const QUALITY_OPTIONS: ReadonlyArray<{ id: Quality; label: string; sub: string }> = [
   { id: "frontier", label: "Must stay frontier", sub: "Score 50+ (55 for code, agentic)" },
-  { id: "good", label: "Good enough", sub: "Chat 35, classification 25, code 40…" },
+  { id: "good", label: "Good enough", sub: "Clears a score bar set per task" },
   { id: "cheapest", label: "Cheapest", sub: "Lowest price above a low score bar" },
 ];
 

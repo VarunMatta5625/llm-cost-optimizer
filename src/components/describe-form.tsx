@@ -1,11 +1,12 @@
 "use client";
 
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
+import { catalog } from "@/lib/engine/catalog";
 import { LineEditor, type Fill } from "./line-editor";
 import { tween } from "@/lib/motion";
 import { stepsFor, shownAfter } from "@/lib/fill";
-import { MAX_LINES, newDraft, lineName, type Draft } from "@/lib/workload";
+import { MAX_LINES, newDraft, lineName, validateDraft, type Draft } from "@/lib/workload";
 import { updateDrafts, useDrafts } from "@/lib/workload-store";
 
 /** Lines AI intake has just saved, to be shown filling in. */
@@ -42,6 +43,8 @@ export function DescribeForm({ reading = false, filling = null, onFilled }: { re
   const drafts = useDrafts();
   const [blank] = useState(newDraft);
   const [fill, setFill] = useState<Record<string, Fill> | null>(null);
+  const router = useRouter();
+  const [showErrors, setShowErrors] = useState(false);
 
   useEffect(() => {
     if (!filling) return;
@@ -76,6 +79,19 @@ export function DescribeForm({ reading = false, filling = null, onFilled }: { re
   if (drafts === null) return <div className="min-h-[300px]" aria-busy="true" />;
   // A visitor who opens the form always has one line to type into.
   const lines = drafts.length > 0 ? drafts : [blank];
+  const checks = lines.map((d) => validateDraft(d, catalog));
+  const badFields = checks.reduce((n, c) => n + Object.keys(c.errors).length, 0);
+  // Values the visitor typed need no second look. Only lines with guesses go through Review.
+  const guessed = lines.some((d) => !d.confirmed && d.inferred.length > 0);
+
+  function next() {
+    if (badFields > 0) {
+      setShowErrors(true);
+      return;
+    }
+    updateDrafts(() => lines);
+    router.push(guessed ? "/review" : "/results");
+  }
 
   return (
     <div className="flex flex-col gap-4">
@@ -97,6 +113,7 @@ export function DescribeForm({ reading = false, filling = null, onFilled }: { re
           <LineEditor
             draft={d}
             idPrefix={`f${i}`}
+            errors={showErrors ? checks[i].errors : {}}
             showName
             fill={view?.[d.id]}
             onChange={(patch) =>
@@ -105,6 +122,11 @@ export function DescribeForm({ reading = false, filling = null, onFilled }: { re
           />
         </div>
       ))}
+      {showErrors && badFields > 0 && (
+        <p role="alert" className="text-sm text-bad">
+          {badFields === 1 ? "1 field needs" : `${badFields} fields need`} fixing before we can calculate.
+        </p>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <button
           type="button"
@@ -120,13 +142,13 @@ export function DescribeForm({ reading = false, filling = null, onFilled }: { re
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10" /></svg>
             Saved on this device
           </span>
-          <Link
-            href="/review"
-            onClick={() => updateDrafts(() => lines)}
-            className="inline-flex min-h-11 items-center rounded-xl bg-pri px-[18px] font-medium text-pri-fg no-underline"
+          <button
+            type="button"
+            onClick={next}
+            className="inline-flex min-h-11 items-center whitespace-nowrap rounded-xl bg-pri px-[18px] font-medium text-pri-fg"
           >
-            Review and calculate
-          </Link>
+            {guessed ? "Review and calculate" : "Calculate savings"}
+          </button>
         </div>
       </div>
     </div>

@@ -97,6 +97,41 @@ Carried over from Day 2:
 - [x] GSAP removed (20 Dec): replaced by the Web Animations API in `src/lib/motion.ts`; README decision 5 and ARCHITECTURE updated.
 - [ ] Re-check the licence of every runtime dependency after any change.
 
+## Polish pass, 20 Dec (from the live-site audit)
+Blockers
+- [x] 1. Real favicon, apple icon (replace the Next.js default)
+- [x] 2. Delete unused starter SVGs from public/
+- [x] 3. Branded 404 page
+- [ ] 4. /r/<bad id> as a real 404 status. Tried: it needs `instant = false`, which makes the route block on the database during the build and fail offline. Reverted. Stays a 200 with noindex and a clear message.
+- [x] 5. Meterline offer visible near the top above $1k, reframed around capturing the saving
+Trust and clarity
+- [x] 6. Headline says the quality bar was assumed when it was inferred
+- [x] 7. Plain-words copy for "little to save" below the bar
+- [x] 8. Price-drop button and copy admit alerts are not automatic yet
+- [x] 9. "Request a call" says what happens next
+- [x] 10. "points" becomes "benchmark points lower/higher"
+- [x] 11. AI failure message: one clear line, shown where the visitor is looking
+- [x] 12. Empty Results links to Describe
+- [x] 13. "Is my data stored?" as short bullets
+Visual polish
+- [x] 14. Money figures in the body font with tabular digits (no `$4 ,320`)
+- [x] 15. Waterfall: no empty gap column, small levers stay visible
+- [x] 16. Form row labels that do not wrap
+- [x] 17. Quality card text not cut with "…"
+- [x] 18. No layout jump when "Opening results" appears
+- [x] 19. Share preview image shows today against optimised
+- [x] 20. theme-color, manifest, robots.txt, sitemap
+- [x] 21. Footer links (source, pricing sources, data FAQ)
+- [x] 22. Mobile: compact stat rows, one mocked example
+Remove or simplify
+- [x] 23. Form path skips the Review screen when nothing was guessed
+- [x] 24. Calculate savings is a plain button
+- [x] 25. Remove J/K/A/E shortcuts
+- [x] 26. Results headline stops repeating the yearly figure the card shows
+- [x] 27. "How we calculated this" folded, order still visible
+- [x] 28. Cost-against-score chart behind a toggle
+- [x] 29. AI privacy note only in describe mode
+
 ## Required files
 - [ ] README.md
 - [ ] ARCHITECTURE.md

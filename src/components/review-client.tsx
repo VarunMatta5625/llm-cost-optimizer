@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { catalog } from "@/lib/engine/catalog";
 import { LineEditor } from "./line-editor";
-import { CalculateToggle, type CalculateState } from "./calculate-toggle";
-import { prefersReducedMotion } from "@/lib/motion";
 import { updateDrafts, useDrafts } from "@/lib/workload-store";
 import { draftMeta, lineName, newDraft, validateDraft, MAX_LINES, type Draft } from "@/lib/workload";
+
+type CalculateState = "idle" | "success" | "error";
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -48,26 +48,8 @@ export function ReviewClient() {
       return;
     }
     setSlide("success");
-    // Let the switch finish its move before the page changes.
-    window.setTimeout(() => router.push("/results"), prefersReducedMotion() ? 0 : 380);
+    router.push("/results");
   };
-
-  // J / K move between lines, A confirms the open line, E opens or closes it.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement;
-      if (e.metaKey || e.ctrlKey || e.altKey || t.closest("input, textarea, select, [contenteditable]")) return;
-      const at = lines.findIndex((d) => d.id === open);
-      const key = e.key.toLowerCase();
-      if (key === "j" || key === "k") {
-        const next = lines[Math.min(lines.length - 1, Math.max(0, at + (key === "j" ? 1 : -1)))];
-        if (next) setOpenId(next.id);
-      } else if (key === "a" && at >= 0) confirm(lines[at].id);
-      else if (key === "e" && lines[0]) setOpenId(at >= 0 ? null : lines[0].id);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  });
 
   if (drafts === null) return <div className="min-h-[60vh]" aria-busy="true" />;
 
@@ -186,7 +168,6 @@ export function ReviewClient() {
                       className="flex min-h-12 items-center justify-center gap-2.5 rounded-xl bg-pri px-4 text-base font-medium text-pri-fg md:min-h-11 md:border md:border-line md:bg-panel-2 md:text-fg"
                     >
                       {d.confirmed ? "Confirmed" : "Looks right"}
-                      <kbd aria-hidden="true" className="pointer-coarse:hidden rounded-md border border-line px-[7px] font-mono text-xs text-muted">A</kbd>
                     </button>
                   </div>
                 </div>
@@ -204,14 +185,6 @@ export function ReviewClient() {
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
             Add a workload line
           </button>
-          <div className="pointer-coarse:hidden flex items-center gap-1.5 text-[13px] text-faint">
-            {[["J", ""], ["K", "Move"], ["A", "Confirm"], ["E", "Edit"]].map(([k, label]) => (
-              <span key={k} className="flex items-center gap-1.5">
-                <kbd className="rounded-md border border-line px-[7px] font-mono text-xs text-muted">{k}</kbd>
-                {label && <span className="mr-2.5">{label}</span>}
-              </span>
-            ))}
-          </div>
         </div>
       </section>
 
@@ -225,13 +198,20 @@ export function ReviewClient() {
             </span>
             <span className="hidden text-faint lg:inline">Calculated by code. Nothing here is sent to an AI.</span>
           </div>
-          <CalculateToggle state={lines.length === 0 ? "disabled" : slide} onComplete={calculate} />
+          <button
+            type="button"
+            onClick={calculate}
+            disabled={lines.length === 0 || slide === "success"}
+            className="inline-flex min-h-12 items-center justify-center rounded-xl bg-pri px-6 font-medium text-pri-fg disabled:opacity-60 md:min-h-11"
+          >
+            {lines.length === 0 ? "Add a line to calculate" : slide === "success" ? "Opening results…" : "Calculate savings"}
+          </button>
         </div>
-        <p role="status" aria-live="polite" className={`text-center text-xs empty:hidden md:text-left md:text-[13px] ${slide === "error" ? "text-bad" : slide === "success" ? "text-good" : "text-faint"}`}>
+        <p role="status" aria-live="polite" className={`text-center text-xs md:text-left md:text-[13px] ${slide === "error" ? "text-bad" : "sr-only"}`}>
           {lines.length === 0
             ? "There is nothing to calculate yet: add at least one workload line."
             : slide === "error"
-              ? `Fix ${plural(badFields, "field")} first. The switch went back to the start.`
+              ? `Fix ${plural(badFields, "field")} first.`
               : slide === "success"
                 ? "Opening your results."
                 : ""}

@@ -21,7 +21,7 @@ A fourth I would watch but not steer by: **reports opened from a shared link tha
 
 ## What I would instrument first
 
-Today only the `leads` table exists, so I can see who asked for something but not who left. First, five anonymous counters, with no text and no email, in Postgres: `intake_started`, `review_opened`, `results_viewed`, `offer_submitted`, `share_opened`. Each is a row with a day and a count. That gives the whole funnel above, costs almost nothing, and keeps the privacy promise on the site. I would add the qualified flag and the savings band to `results_viewed`, so the North Star is one query.
+Today only the `leads` and `reports` tables hold anything about visitors, so I can see who asked for something and which reports were shared, but not who left. First, five anonymous counters, with no text and no email, in Postgres: `intake_started`, `review_opened`, `results_viewed`, `offer_submitted`, `share_opened`. Each is a row with a day and a count. That gives the whole funnel above, costs almost nothing, and keeps the privacy promise on the site. I would add the qualified flag and the savings band to `results_viewed`, so the North Star is one query.
 
 ## What number would change my direction
 

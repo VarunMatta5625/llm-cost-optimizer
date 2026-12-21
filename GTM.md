@@ -1,6 +1,6 @@
 # Go to market
 
-Everything here is a hypothesis until the three customer conversations (CUSTOMER_CONVERSATIONS.md) confirm or correct it.
+Everything here is a hypothesis. The four customer conversations (CUSTOMER_CONVERSATIONS.md) shaped the product, but four people are too few to confirm this plan.
 
 ## Target user
 
@@ -17,7 +17,7 @@ They search for: "reduce OpenAI API cost", "GPT vs Claude price per million toke
 
 ## Where they spend time
 
-Hacker News (Show HN and "Ask HN" threads about API bills), r/OpenAI, r/ClaudeAI and r/ChatGPTCoding, X (AI engineering accounts and lists), the Latent Space and AI Engineer communities, Indie Hackers, and newsletters such as TLDR AI and Latent Space. I have not yet verified which of these my target user reads; the interviews should rank them.
+Hacker News (Show HN and "Ask HN" threads about API bills), r/OpenAI, r/ClaudeAI and r/ChatGPTCoding, X (AI engineering accounts and lists), the Latent Space and AI Engineer communities, Indie Hackers, and newsletters such as TLDR AI and Latent Space. I have not verified which of these my target user reads; the conversations did not rank them.
 
 ## First 100 users in 30 days, no paid budget
 

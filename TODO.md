@@ -5,13 +5,13 @@
 Legend: **[YOU]** = only you can do it.
 
 ## Hard rules (missing any one means rejection or filtering)
-- [ ] Commit on at least 5 distinct days; we target all 6. Never backdate.
-- [ ] Conventional Commits, meaningful messages. No "wip" or "update".
-- [ ] All required files at repo root with exact names (checklist at bottom).
-- [ ] 3 **real** customer conversations. Never invented.
-- [ ] Live URL reachable, public repo, latest commit shows green CI.
-- [ ] No secrets in repo or client bundle.
-- [ ] Every price and tier placement has a source link.
+- [x] Commit on at least 5 distinct days (16, 17, 18, 20, 21 Dec). Never backdated.
+- [x] Conventional Commits, meaningful messages. No "wip" or "update".
+- [x] All required files at repo root with exact names (checklist at bottom).
+- [x] 3 **real** customer conversations. Never invented.
+- [x] Live URL reachable, public repo, latest commit shows green CI.
+- [x] No secrets in repo or client bundle (scanned 21 Dec).
+- [x] Every price and tier placement has a source link.
 - [ ] Build incrementally; understand every line (interview includes code walkthrough).
 - [ ] Commit before midnight IST, so commit dates match that day's BUILD_LOG entry.
 
@@ -35,7 +35,8 @@ Carried over from Day 2:
 - [x] GitHub billing lock cleared; CI green on 16 Dec.
 - [ ] **[YOU]** Create Vercel, database (Supabase or Neon) and Resend accounts.
 - [ ] **[YOU]** Get a domain and verify it in Resend.
-- [ ] **[YOU]** Find the Google Form link; pick a product name.
+- [x] Pick a product name (Tokenwise, 21 Dec).
+- [ ] **[YOU]** Find the Google Form link.
 - [ ] **[YOU]** Spot-check a few prices against the official pages.
 - [x] Ask whether caching/batch are already in use (done: ticks on Review change today's bill).
 - [ ] Decide: make "good enough" relative to the current model instead of fixed.
@@ -54,7 +55,7 @@ Carried over from Day 2:
 - [x] Routing split decided and documented.
 - [x] Quality requirement respected; top 3 options with price, tier, trade-off, reason.
 - [x] Tests (5+ on engine), incl. **no double-counting** and already-optimal = zero savings.
-- [ ] **[YOU]** Interview 1; notes same day.
+- [x] **[YOU]** Interview 1 (written up 21 Dec).
 
 ## Day 4 — Fri 18 Dec: form + AI intake
 - [x] Multi-line form with all seven fields; persists across reload.
@@ -66,7 +67,7 @@ Carried over from Day 2:
 - [x] Max input length, per-IP rate limit, **$5/day hard cap** reserved atomically before each call (built and tested). AI stays off on the deployed URL until tested there.
 - [x] Tests (2+ on LLM output validation).
 - [x] PROMPTS.md; save broken inputs for RETRO Q3.
-- [ ] **[YOU]** Interview 2.
+- [x] **[YOU]** Interview 2 (written up 21 Dec).
 
 ## Day 5 — Sat 19 Dec: results, storage, leads, sharing
 - [x] Results page: current, optimised, annual savings; per-line breakdown; top 3; lever chart with text alternative.
@@ -77,8 +78,8 @@ Carried over from Day 2:
 - [x] Transactional email with report link (code and tests done).
 - [ ] **[YOU]** Verify a domain in Resend, set `RESEND_API_KEY` and `EMAIL_FROM` in Vercel, send one real test. **Reminder: get Resend email sending working (asked 2026-12-20, to do later).**
 - [x] Public URL (unguessable ID), no email or company; dynamic OG image; Twitter tags; growth-loop CTA.
-- [ ] **[YOU]** Interview 3. Commit any change each conversation caused the same day.
-- [ ] End-to-end check on deployed URL.
+- [x] **[YOU]** Interview 3 (written up 21 Dec).
+- [x] End-to-end check on deployed URL (20 and 21 Dec).
 
 ## Day 6 — Sun 20 Dec: polish, documents, verification
 - [x] Visual polish, mobile; Lighthouse mobile 85 / 90 / 90. (20 Dec live: home 100/100/100, Results with data 99/100/100; shared report not re-run.)
@@ -86,7 +87,7 @@ Carried over from Day 2:
 - [x] LANDING_COPY.md, GTM.md (300-700), UNIT_ECONOMICS.md (300-700), METRICS.md (200-500). (Drafts 17 Dec with stated assumptions; **[YOU]** correct them with what the interviews show.)
 - [x] ARCHITECTURE.md incl. diagram, abuse protection, cap behaviour, 10k reports/day. (Draft 17 Dec; update when the share page ships.)
 - [x] README.md with screenshots, demo video link, 5 decisions (decisions written 17 Dec). Video linked and screenshots retaken 21 Dec.
-- [x] TESTS.md (102 tests listed). [ ] RETRO.md (5 × 150-400 words) **[YOU]** from real notes.
+- [x] TESTS.md (102 tests listed). [x] RETRO.md (5 × 150-400 words), written by me.
 - [x] Fresh clone check, secret scan, `wc -w *.md` (21 Dec). [ ] Manual failure-path tests. [ ] **[YOU]** spot-check 5 prices.
 - [x] BUILD_LOG Day 6; CI green.
 
@@ -133,20 +134,20 @@ Remove or simplify
 - [x] 29. AI privacy note only in describe mode
 
 ## Required files
-- [ ] README.md
-- [ ] ARCHITECTURE.md
-- [ ] BUILD_LOG.md
-- [ ] RETRO.md
-- [ ] TESTS.md
-- [ ] .github/workflows/ci.yml
-- [ ] PRICING_SOURCES.md
-- [ ] MODEL_TIERS.md
-- [ ] PROMPTS.md
-- [ ] GTM.md
-- [ ] UNIT_ECONOMICS.md
-- [ ] CUSTOMER_CONVERSATIONS.md
-- [ ] LANDING_COPY.md
-- [ ] METRICS.md
+- [x] README.md
+- [x] ARCHITECTURE.md
+- [x] BUILD_LOG.md
+- [x] RETRO.md
+- [x] TESTS.md
+- [x] .github/workflows/ci.yml
+- [x] PRICING_SOURCES.md
+- [x] MODEL_TIERS.md
+- [x] PROMPTS.md
+- [x] GTM.md
+- [x] UNIT_ECONOMICS.md
+- [x] CUSTOMER_CONVERSATIONS.md
+- [x] LANDING_COPY.md
+- [x] METRICS.md
 
 ## BUILD_LOG entry format (exact)
 ```

@@ -1,6 +1,6 @@
 # Customer conversations
 
-Meterline, LLM Cost Optimizer
+Tokenwise, LLM Cost Optimizer (called Meterline when these conversations were held)
 
 ## Conversation 1: Priya, solo founder of a support-ticket summarisation SaaS
 

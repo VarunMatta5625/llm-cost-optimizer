@@ -15,7 +15,7 @@ This is the copy on the live page (`src/app/page.tsx`), kept here so the two can
 Under the box: "Your text goes to an AI model only to pull out the numbers. We don't save it, but the AI provider may process it under its own terms. Don't paste real prompts, API keys or customer data."
 
 On Results, one offer, chosen by the saving:
-- Over $1,000 a month: **Book a call** ("Keep more of it with Tokenwise").
+- Over $1,000 a month: **Request a call** ("Want help capturing this?").
 - Otherwise: **Tell me when prices drop** ("Join the price-drop list for your stack", or "Nothing much to save today" under $50).
 
 ## Social proof (mocked)
@@ -28,7 +28,7 @@ On Results, one offer, chosen by the saving:
 | Legal-tech startup, 2 lines | $4,100 to $1,600 | Caching and overnight batch |
 | Developer tools, 5 lines | $9,800 to $6,050 | Routing easy reviews |
 
-No testimonials are shown, because I do not have real ones yet. Real quotes from the three conversations will replace this block if the people agree.
+No testimonials are shown, because I do not have real ones yet. Real quotes from the customer conversations will replace this block if the people agree.
 
 ## FAQ
 

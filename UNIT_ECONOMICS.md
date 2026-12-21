@@ -36,7 +36,7 @@ $1,000,000 / $6,000 = **167 customers**, so about 835 calls and about **27,900 r
 
 1. **The 3% and 20% rates hold.** If call to customer is 10% instead, it takes about 55,600 reports.
 2. **Average spend moved is $5,000 a month.** At $2,500, it takes 333 customers.
-3. **The estimate is trusted.** A call is only booked if the saving looks real, so accuracy (one benchmark, hand-checked prices) is the main product risk.
+3. **The estimate is trusted.** A call is only booked if the saving looks real, so accuracy (one general benchmark, list prices from official pages) is the main product risk.
 4. **Call capacity.** 835 calls of 30 minutes is about 418 hours, roughly one person for ten months at the pace I assumed, which is why the over $1,000 gate matters.
 5. **Sales cycle under 60 days**, so customers signed late still count in the 18 months.
 6. **Retention.** At a 1-year average life, lifetime value halves to $6,000 and every channel falls below the bar.

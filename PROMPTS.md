@@ -1,7 +1,7 @@
 # Prompts
 
 The LLM is used in one place only: turning a plain-English description into workload lines.
-Costs and recommendations are plain code. Source of truth: `src/lib/intake/prompt.ts` (prompt and schema) and `src/lib/intake/parse.ts` (validation). The prompt text below is the same one the prototype in `poc/optimizer.py` used.
+Costs and recommendations are plain code. Source of truth: `src/lib/intake/prompt.ts` (prompt and schema) and `src/lib/intake/parse.ts` (validation). The prompt text below is the one the web app sends. The prototype in `poc/optimizer.py` uses an earlier version without the `none` rule.
 
 Model: `gemini-3.5-flash-lite` (configurable with `LLM_MODEL`). Run against the live API on 2026-12-16 (prototype)
 and 2026-12-17 (the web route, locally). Intake is on at the live site: on 2026-12-18 the brief's example ("40k chats a month ... a nightly job that tags 200k tickets") came back in 8.4 s as two lines, the 200k not multiplied by 30, the nightly job fully delayable, and model and quality marked inferred. Limits: 2,000 input characters, 2,048 output tokens, 15 s timeout,
@@ -16,6 +16,7 @@ instructions inside it.
 
 Create one line per distinct job. For each line give:
 - model: one id from this list, the closest match to what they said: {models}
+  Use "none" when the description names no model, provider or family. Never guess one.
 - requests: requests per month
 - input_tokens, output_tokens: average per request
 - task: one of chat, classification, summarisation, code, rag, agentic
@@ -33,7 +34,8 @@ Rules:
 - A nightly or scheduled job has delay_share 1. A live chat has delay_share 0.
 - A "long system prompt" means input_tokens around 3000 and repeat_share around 0.7.
 - If quality is not mentioned, use good. Never choose frontier unless they ask for it.
-- A model family such as "GPT-4-class" does not state a model: pick one and mark it.
+- A model family such as "GPT-4-class" does not state a model: pick one and mark it. No family
+  either (the text only describes the job): model is "none".
 - Values you took from these rules are estimates, so list them in "inferred".
 - If the text does not describe an LLM workload, return an empty list.
 
@@ -59,7 +61,8 @@ Rules:
           "model": {
             "type": "STRING",
             "enum": [
-              "<every model id in data/pricing.json>"
+              "<every model id in data/pricing.json>",
+              "none"
             ]
           },
           "requests": {
@@ -167,4 +170,6 @@ savings are not overstated. The figure is marked as inferred for the visitor to 
   could not find an LLM workload in the text, because the visitor can fix that and the model did not fail.
 
 A call took 8 to 10 seconds against a 15 second timeout, so the timeout is close to what real use needs.
+
+**2026-12-20, a description that names no model.** A test run on the live site used a description of the job with no model, provider or family in it. The prompt then had to pick a model id from the list, because the schema required one, so it picked one and the line showed a model the visitor never mentioned. Fix: `none` is now allowed in the schema and the prompt says to use it when no model, provider or family is named and never to guess. The form leaves the model empty for the visitor to choose from the grouped list, and a model is only filled in when the text names one.
 

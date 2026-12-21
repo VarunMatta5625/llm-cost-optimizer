@@ -7,7 +7,7 @@ import { LEAD_PER_IP_LIMIT, LEAD_WINDOW_SECONDS } from "./limits";
 import { REPORT_ID } from "./report-id";
 import { MAX_LINES } from "./workload";
 
-/** What the visitor asked for: a call with Meterline, or an email when prices drop. */
+/** What the visitor asked for: a call with Tokenwise, or an email when prices drop. */
 export const INTENTS = ["call", "alerts"] as const;
 
 const optionalText = (max: number) =>

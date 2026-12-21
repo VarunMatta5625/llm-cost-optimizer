@@ -9,7 +9,7 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   twitter: { card: "summary_large_image" },
-  title: "LLM Cost Optimizer | Meterline",
+  title: "LLM Cost Optimizer | Tokenwise",
   applicationName: "LLM Cost Optimizer",
   description:
     "Describe your LLM usage and see what you could save, priced from official provider pricing.",

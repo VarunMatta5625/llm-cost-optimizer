@@ -38,7 +38,7 @@ export function OgCard({
           <path d="M4 18a8 8 0 1 1 16 0" stroke="#d9d9dc" />
           <path d="M12 18l4-6" stroke="#6fbf8c" />
         </svg>
-        Meterline · LLM Cost Optimizer
+        Tokenwise · LLM Cost Optimizer
       </div>
       <div style={{ display: "flex", flexDirection: "column" }}>
         <div style={{ display: "flex", fontSize: 40 }}>{kicker}</div>

@@ -37,7 +37,7 @@ export async function emailReport(reportId: string, to: string, deps: EmailDeps 
       ? QUIET_COPY[quiet].yours
       : `We estimate you could save about ${usd(savings)} a month (${usd(savings * 12)} a year).`;
     const url = `${SITE_URL}/r/${reportId}`;
-    const text = `${figure}\n\nYour report: ${url}\n\nThe estimate uses public list prices and one general benchmark, so test a cheaper model on your own task before switching.\n\nMeterline`;
+    const text = `${figure}\n\nYour report: ${url}\n\nThe estimate uses public list prices and one general benchmark, so test a cheaper model on your own task before switching.\n\nTokenwise`;
 
     const response = await deps.fetch("https://api.resend.com/emails", {
       method: "POST",

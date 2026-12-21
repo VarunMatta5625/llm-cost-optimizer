@@ -1,4 +1,4 @@
-# TODO — Meterline LLM Cost Optimizer (Round 1)
+# TODO — Tokenwise LLM Cost Optimizer (Round 1)
 
 **Window:** Day 1 = Tue 15 Dec (brief received) to Day 6 = Sun 20 Dec. Deadline: Mon 21 Dec 2026, 11:59 PM IST.
 
@@ -70,7 +70,7 @@ Carried over from Day 2:
 
 ## Day 5 — Sat 19 Dec: results, storage, leads, sharing
 - [x] Results page: current, optimised, annual savings; per-line breakdown; top 3; lever chart with text alternative.
-- [x] Over $1,000/month: Meterline call offer. Under $50/month: honest message + price-drop signup. (Both store a lead; nothing is emailed yet.)
+- [x] Over $1,000/month: Tokenwise call offer. Under $50/month: honest message + price-drop signup. (Both store a lead; nothing is emailed yet.)
 - [x] "How we calculated this" section.
 - [x] Tables: reports and leads (separate); email asked **after** results.
 - [x] Lead endpoint: validation, field max lengths, rate limit, honeypot (`/api/leads`, `leads` table).
@@ -103,7 +103,7 @@ Blockers
 - [x] 2. Delete unused starter SVGs from public/
 - [x] 3. Branded 404 page
 - [ ] 4. /r/<bad id> as a real 404 status. Tried: it needs `instant = false`, which makes the route block on the database during the build and fail offline. Reverted. Stays a 200 with noindex and a clear message.
-- [x] 5. Meterline offer visible near the top above $1k, reframed around capturing the saving
+- [x] 5. Tokenwise offer visible near the top above $1k, reframed around capturing the saving
 Trust and clarity
 - [x] 6. Headline says the quality bar was assumed when it was inferred
 - [x] 7. Plain-words copy for "little to save" below the bar

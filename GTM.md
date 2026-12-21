@@ -29,9 +29,9 @@ Hacker News (Show HN and "Ask HN" threads about API bills), r/OpenAI, r/ClaudeAI
 | Model-pair pages | 40 static pages generated from `pricing.json` ("GPT-6.2 Sol vs GPT-6 Luna: cost for 1M requests"), each ending in the tool | 20 |
 | Share loop | Each report has a public link and a preview image showing the saving; people post them | 15 |
 
-## A channel only Meterline could use
+## A channel only Tokenwise could use
 
-Meterline buys committed capacity, so it sees provider price changes and contract terms before the public does. It can publish a monthly "what changed in LLM prices and what it does to a $10,000 bill" built from that, sent to the price-drop list this tool collects. Competitors with only a public calculator cannot write it, and the list grows by itself with every report.
+Tokenwise buys committed capacity, so it sees provider price changes and contract terms before the public does. It can publish a monthly "what changed in LLM prices and what it does to a $10,000 bill" built from that, sent to the price-drop list this tool collects. Competitors with only a public calculator cannot write it, and the list grows by itself with every report.
 
 ## What good week-1 numbers look like
 

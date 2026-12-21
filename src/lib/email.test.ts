@@ -7,7 +7,7 @@ const line = { model: "gpt-6.2-sol", requests: 4_000_000, inputTokens: 3_000, ou
 function deps(over: Partial<EmailDeps> = {}) {
   const fetch = vi.fn<typeof globalThis.fetch>(async () => new Response("{}", { status: 200 }));
   return {
-    env: { RESEND_API_KEY: "key", EMAIL_FROM: "Meterline <reports@example.com>" },
+    env: { RESEND_API_KEY: "key", EMAIL_FROM: "Tokenwise <reports@example.com>" },
     allowHit: async () => true,
     getReport: async () => ({ lines: [line], pricingChecked: "2026-12-16" }),
     fetch,

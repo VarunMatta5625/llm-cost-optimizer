@@ -15,7 +15,7 @@ This is the copy on the live page (`src/app/page.tsx`), kept here so the two can
 Under the box: "Your text goes to an AI model only to pull out the numbers. We don't save it, but the AI provider may process it under its own terms. Don't paste real prompts, API keys or customer data."
 
 On Results, one offer, chosen by the saving:
-- Over $1,000 a month: **Book a call** ("Keep more of it with Meterline").
+- Over $1,000 a month: **Book a call** ("Keep more of it with Tokenwise").
 - Otherwise: **Tell me when prices drop** ("Join the price-drop list for your stack", or "Nothing much to save today" under $50).
 
 ## Social proof (mocked)
@@ -45,4 +45,4 @@ No. AI only reads your description. Pricing, caching, batch and routing are plai
 It is an assumed flat 20% discount that depends on a contract, so it is kept out of the totals. The totals are what you can do on your own.
 
 **Who makes this, and what does it cost?**
-Meterline, which sells LLM cost optimisation. The tool is free and needs no sign-up. We only offer a call when the estimate shows more than $1,000 a month in savings.
+Tokenwise, which sells LLM cost optimisation. The tool is free and needs no sign-up. We only offer a call when the estimate shows more than $1,000 a month in savings.

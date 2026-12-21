@@ -1,4 +1,4 @@
-# LLM Cost Optimizer (name to be decided)
+# Tokenwise: LLM Cost Optimizer
 
 A free tool for engineers and founders. Describe the LLM work you run, in English or a form, and it
 prices it from official provider pages and shows what cheaper models, prompt caching, batch pricing and
@@ -65,3 +65,7 @@ Hosted on Vercel from `main`. Add the variables above in the project settings (u
 `ARCHITECTURE.md` (diagram, data flow, cost bounds, 10,000 reports a day), `BUILD_LOG.md`, `PRICING_SOURCES.md`,
 `MODEL_TIERS.md`, `PROMPTS.md`, `TESTS.md`, and the business files `GTM.md`, `UNIT_ECONOMICS.md`, `METRICS.md`, `LANDING_COPY.md`,
 `CUSTOMER_CONVERSATIONS.md`, `RETRO.md`.
+
+## About the name
+
+The name Tokenwise is inspired by EDWISE, an education consultancy.

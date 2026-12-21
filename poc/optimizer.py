@@ -613,10 +613,10 @@ def render(report: Report, catalog: Catalog) -> str:
     biggest = max([*report.levers.values(), 1e-9])
     for name, value in report.levers.items():
         out.append(f"  {name:<10} {'#' * round(30 * value / biggest):<30} {money(value)}")
-    out += [f"  Meterline's assumed flat {COMMITTED_DISCOUNT:.0%} off list price would save a "
+    out += [f"  Tokenwise's assumed flat {COMMITTED_DISCOUNT:.0%} off list price would save a "
             f"further {money(report.committed_extra)}/month (not included above).", ""]
     if report.savings > HIGH_SAVINGS:
-        out.append(">>> You could save over $1,000 a month. Book a Meterline call to capture more.")
+        out.append(">>> You could save over $1,000 a month. Book a Tokenwise call to capture more.")
     elif report.savings < LOW_SAVINGS:
         out.append("Your setup is already efficient; there is little to gain today.")
     out += ["", "How we calculated this:",

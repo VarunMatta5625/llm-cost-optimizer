@@ -17,14 +17,14 @@ import { loadReport } from "./load";
 
 export async function generateMetadata({ params }: PageProps<"/r/[id]">): Promise<Metadata> {
   const report = await loadReport((await params).id);
-  if (!report) return { title: "Report not found | Meterline", robots: { index: false } };
+  if (!report) return { title: "Report not found | Tokenwise", robots: { index: false } };
   const { headline, detail } = shareSummary(analyse(report.lines, catalog), catalog);
   return {
-    title: `${headline} | Meterline`,
+    title: `${headline} | Tokenwise`,
     description: detail,
     // Anyone with the link can read it, but it should not turn up in search.
     robots: { index: false },
-    openGraph: { title: headline, description: detail, type: "website", siteName: "Meterline LLM Cost Optimizer" },
+    openGraph: { title: headline, description: detail, type: "website", siteName: "Tokenwise LLM Cost Optimizer" },
     twitter: { card: "summary_large_image", title: headline, description: detail },
   };
 }

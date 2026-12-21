@@ -26,7 +26,7 @@ const faq = (checked: string): ReadonlyArray<readonly [string, string | readonly
     ["How accurate is this?", `Prices come from official provider pages, checked on ${checked}. Quality uses one general benchmark, not a test on your task, so test before switching. Values we had to guess are marked “inferred”; the closer your numbers, the closer the estimate.`],
     ["Does AI do the calculation?", "No. AI only reads your description. Pricing, caching, batch and routing are plain code: the same inputs always give the same answer."],
     ["Why is committed capacity shown apart?", "It is an assumed flat 20% discount that depends on a contract, so it is kept out of the totals. The totals are what you can do on your own."],
-    ["Who makes this, and what does it cost?", "Meterline, which sells LLM cost optimisation. The tool is free and needs no sign-up. We only offer a call when the estimate shows more than $1,000 a month in savings."],
+    ["Who makes this, and what does it cost?", "Tokenwise, which sells LLM cost optimisation. The tool is free and needs no sign-up. We only offer a call when the estimate shows more than $1,000 a month in savings."],
   ] as const;
 
 export default function Home() {

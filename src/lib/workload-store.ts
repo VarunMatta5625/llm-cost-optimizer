@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { draftsSchema, type Draft } from "./workload";
 
-const KEY = "meterline.workload.v1";
+const KEY = "tokenwise.workload.v1";
 const listeners = new Set<() => void>();
 let cache: { raw: string | null; value: Draft[] } | null = null;
 

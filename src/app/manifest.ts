@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "LLM Cost Optimizer by Meterline",
+    name: "LLM Cost Optimizer by Tokenwise",
     short_name: "LLM Cost Optimizer",
     description: "Describe your LLM usage and see what you could save, priced from official provider pricing.",
     start_url: "/",

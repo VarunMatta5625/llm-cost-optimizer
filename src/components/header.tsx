@@ -34,7 +34,7 @@ export function Header({ step, label }: { step?: 1 | 2 | 3; label?: string }) {
       <div className="mx-auto hidden max-w-[1120px] flex-wrap items-center justify-between gap-4 px-6 py-4 md:flex">
         <Link href="/" className="flex items-center gap-2.5 no-underline">
           <Logo size={22} />
-          <span className="font-semibold">Meterline</span>
+          <span className="font-semibold">Tokenwise</span>
           <span className="text-faint">/</span>
           <span className="text-muted">LLM Cost Optimizer</span>
         </Link>

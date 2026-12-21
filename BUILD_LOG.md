@@ -52,6 +52,14 @@ _Assumptions (2026-12-18):_
 - A report is stored only when the visitor presses share or submits the email form.
 - Share links are limited to 10 an hour per visitor; report emails to 3 a day per address and 90 a day in total.
 
+## Day 5 — 2026-12-19
+_Written on 2026-12-21, not on the day._
+**Hours worked:** 2
+**Shipped today:** Nothing committed; the git history has no commits on 19 Dec.
+**Learned:** Nothing recorded at the time.
+**Stuck on:** The report email still had no verified sending domain.
+**Tomorrow:** Nothing recorded.
+
 ## Day 6 — 2026-12-20
 **Hours worked:** 2
 **Shipped today:** Replaced GSAP with the browser's own Web Animations API and `requestAnimationFrame`, because GSAP's licence is not open source and the brief asks for open-source dependencies only; the form fill and the Results entrance behave the same and still stop under reduced motion. Then walked the live site end to end (desktop, a 375px phone, light mode) and fixed what that turned up: a real favicon and app icon in place of the Next.js default, a branded 404 page, theme colour, manifest, robots.txt and sitemap, footer links to the data FAQ, pricing sources and source code. Results got plainer wording (the headline now says when the quality bar was assumed, "18 benchmark points lower" instead of "−18 points", and the call and price-drop buttons say what actually happens), a compact Meterline offer near the top for large savings, a waterfall without the empty column, folded sections for the lever assumptions and the cost-against-quality chart, and a preview image that shows today's bill against the optimised one. The form now skips the Review screen when nothing was guessed. The calculate switch became a plain button and the J/K/A/E shortcuts were removed. A test run in the evening showed two more problems, both fixed: the model field was a text box that did not behave like a dropdown, and the AI intake filled in a model when the description named none. It is now a grouped list, and a model is only filled in when the text names one. The savings chart became two horizontal bars (today, then the model change) with the optimised figure in a panel below, because the old bars looked the same height. Last, a pass over claims and data: two Gemini source links that redirected, the benchmark version (v5.0.2, with a note that the site has since moved to v5.1), the DeepSeek peak-hours wording, and the per-customer figure in UNIT_ECONOMICS.md, which contradicted its own bill range. 95 tests (7 need a database), 24 Python tests, CI green on all four commits. Lighthouse on the live URL, mobile: home 100/100/100/100, Results with data 99/100/100/100.
@@ -63,3 +71,14 @@ _Assumptions (2026-12-20):_
 - Results claims the visitor's quality bar is met only when they set it; when it was defaulted to "good enough", the headline says the bar was assumed.
 - The price-drop list collects emails but sends nothing yet, and the page says so.
 - A form with no guessed values goes straight to Results; any guessed value still goes through Review.
+
+## Day 7 — 2026-12-21
+**Hours worked:** 4
+**Shipped today:** The customer conversations written up from my notes (four, each with quotes, the most surprising thing said and what it changed). The product renamed from Meterline to Tokenwise across the app, the business documents and the prototype, with the name credited to EDWISE in the footer and the README only; the browser storage key is now tokenwise.workload.v1. An 85-second demo video (2560 by 1440, 60 fps) made with Remotion from a frame-by-frame capture of the live site, narrated by a synthetic voice (Kokoro), with sound effects and music generated in code; it is uploaded to GitHub and linked from the README with that disclosure. The four README screenshots retaken as Tokenwise, and the README restructured (what it does, how it works, status and limits, tests, a table of documents). Final checks: a fresh clone passes lint, type-check, the 95 tests that run without a database, and the build; a search of tracked files, git history and the client bundle found none of the live keys; CI is green on today's commits; the live URL returns 200.
+**Learned:** GitHub caps video uploads at 10 MB on a free plan, so the 31 MB cut needed a 7 MB copy, and a video uploaded from an unsubmitted issue draft returned 404 for anyone not signed in until the issue was posted. The site has no theme toggle and follows the system colour scheme, so the demo was filmed with the browser set to light.
+**Stuck on:** No sending domain, so the report email still sends nothing. RETRO.md was not written when this entry was made.
+**Tomorrow:** Nothing; the deadline is tonight at 11:59 PM IST. Submit the Google Form.
+
+_Assumptions (2026-12-21):_
+- The demo's description-to-review step replays an earlier real run, and the share click is mocked to open an existing report; the README says so.
+- BUILD_LOG and CUSTOMER_CONVERSATIONS keep the name Meterline where it was true when written.

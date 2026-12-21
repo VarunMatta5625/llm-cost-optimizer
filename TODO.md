@@ -82,16 +82,16 @@ Carried over from Day 2:
 
 ## Day 6 — Sun 20 Dec: polish, documents, verification
 - [x] Visual polish, mobile; Lighthouse mobile 85 / 90 / 90. (20 Dec live: home 100/100/100, Results with data 99/100/100; shared report not re-run.)
-- [ ] CUSTOMER_CONVERSATIONS.md (3 × 150-300 words, 3+ quotes each).
+- [x] CUSTOMER_CONVERSATIONS.md (3 × 150-300 words, 3+ quotes each). Four written up 21 Dec, each 258-268 words.
 - [x] LANDING_COPY.md, GTM.md (300-700), UNIT_ECONOMICS.md (300-700), METRICS.md (200-500). (Drafts 17 Dec with stated assumptions; **[YOU]** correct them with what the interviews show.)
 - [x] ARCHITECTURE.md incl. diagram, abuse protection, cap behaviour, 10k reports/day. (Draft 17 Dec; update when the share page ships.)
-- [ ] README.md with screenshots, demo video link, 5 decisions (decisions written 17 Dec). **[YOU]** record video.
+- [x] README.md with screenshots, demo video link, 5 decisions (decisions written 17 Dec). Video linked and screenshots retaken 21 Dec.
 - [x] TESTS.md (102 tests listed). [ ] RETRO.md (5 × 150-400 words) **[YOU]** from real notes.
-- [ ] Fresh clone check; manual failure-path tests; secret scan; spot-check 5 prices; `wc -w *.md`.
-- [ ] BUILD_LOG Day 6; CI green.
+- [x] Fresh clone check, secret scan, `wc -w *.md` (21 Dec). [ ] Manual failure-path tests. [ ] **[YOU]** spot-check 5 prices.
+- [x] BUILD_LOG Day 6; CI green.
 
 ## Mon 21 Dec: deadline 11:59 PM IST (buffer)
-- [ ] No new features. **[YOU]** Submit Google Form by 2 PM.
+- [ ] No new features. **[YOU]** Submit the Google Form by 11:59 PM IST.
 
 ## Licensing (revisit before submitting)
 - [x] GSAP removed (20 Dec): replaced by the Web Animations API in `src/lib/motion.ts`; README decision 5 and ARCHITECTURE updated.

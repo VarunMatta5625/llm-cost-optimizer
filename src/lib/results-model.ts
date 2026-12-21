@@ -97,7 +97,7 @@ export function axisLabel(v: number): string {
 export function textSummary(sel: Selection): string {
   const steps = activeLevers(sel.levers);
   const saved = steps.length > 0 ? `Savings: ${steps.map((x) => `${x.label.toLowerCase()} ${usd(x.amount)}`).join(", ")}, leaving ${usd(sel.optimised)}.` : "No lever saves anything on this workload.";
-  const committed = saves(sel.committed) ? ` Tokenwise's flat ${COMMITTED_DISCOUNT * 100}% committed-capacity discount is an assumption kept out of the totals: it would save a further ${usd(sel.committed)}. Real terms depend on volume and contract length.` : "";
+  const committed = saves(sel.committed) ? ` Meterline's flat ${COMMITTED_DISCOUNT * 100}% committed-capacity discount is an assumption kept out of the totals: it would save a further ${usd(sel.committed)}. Real terms depend on volume and contract length.` : "";
   return `Today ${usd(sel.current)} a month. ${saved}${committed}`;
 }
 

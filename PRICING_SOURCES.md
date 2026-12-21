@@ -51,17 +51,24 @@ Generated from `data/pricing.json` by `python3 poc/optimizer.py --docs`.
 - Minimum cacheable prefix: 4,096 tokens — https://aistudio.google.com/docs/caching — checked 2026-12-16
 - Note: Implicit caching has no write surcharge today. From 2027-01-12 cache writes on Gemini 4 cost 1.25x base input.
 - Note: The 4,096-token minimum is documented for Gemini 4 models; it is assumed for the Flash-Lite models.
+- Note: No per-token cache-write price is published today, so the write price is stored as the base input price. The caching page also lists an hourly storage fee for explicit caches, which is not modelled.
 
 ## Mistral
 - Mistral Large 4: input $0.7 / output $2.1 per 1M tokens — https://docs.mistral.ai/inference/pricing — checked 2026-12-16
 - Prompt caching: write $0.7 / read $0.07 per 1M tokens — https://docs.mistral.ai/inference/conversations/advanced/prompt-caching — checked 2026-12-16
 - Mistral Small 4: input $0.15 / output $0.6 per 1M tokens — https://docs.mistral.ai/inference/pricing — checked 2026-12-16
+- Mistral 5 Flash: input $0.21 / output $0.6 per 1M tokens — https://docs.mistral.ai/inference/pricing — checked 2026-12-21
+- Prompt caching: write $0.21 / read $0.025 per 1M tokens — https://docs.mistral.ai/inference/conversations/advanced/prompt-caching — checked 2026-12-21
+- Mistral 5 Nano: input $0.105 / output $0.3 per 1M tokens — https://docs.mistral.ai/inference/pricing — checked 2026-12-21
+- Prompt caching: write $0.105 / read $0.0125 per 1M tokens — https://docs.mistral.ai/inference/conversations/advanced/prompt-caching — checked 2026-12-21
 - Ministral 3 (3B): input $0.1 / output $0.1 per 1M tokens — https://docs.mistral.ai/inference/pricing — checked 2026-12-16
 - Batch: 50% of standard price, stacks with caching — https://docs.mistral.ai/inference/pricing — checked 2026-12-16
 - Minimum cacheable prefix: 64 tokens — https://docs.mistral.ai/inference/conversations/advanced/prompt-caching — checked 2026-12-16
 - Note: No generalist 'Medium' model is listed, so Mistral Small 4 is treated as mid and Ministral 3 (3B) as smallest.
 - Note: The pricing page lists no cached-input price for Mistral Small 4 or Ministral 3 (3B), so no caching savings are assumed for them.
-- Note: Mistral 5 Nano and Mistral 5 Flash appear on the pricing page (checked 2026-12-20) but are not included: Artificial Analysis has no page for them yet, so they cannot be placed against a quality bar.
+- Note: Mistral 5 Flash (mid) and Mistral 5 Nano (smallest) were released on 2026-12-17 and are scored on Artificial Analysis, so they are included. Mistral Small 4 and Ministral 3 (3B) have no score there, so they are listed but never recommended.
+- Note: No cache-write price is published. The write price is stored as the base input price, so caching adds no write surcharge to the estimate.
+- Note: The pricing page has a Standard/Batch switch, but the batch rates could not be read from the page text, so the usual 50% batch discount is an assumption for Mistral.
 
 ## DeepSeek
 - DeepSeek V4 Pro: input $1.32 / output $3.96 per 1M tokens — https://api-docs.deepseek.com/quick_start/pricing/ — checked 2026-12-16
@@ -72,6 +79,7 @@ Generated from `data/pricing.json` by `python3 poc/optimizer.py --docs`.
   - No batch API. Off-peak hours are half price, so delayable traffic is scheduled off-peak.
 - Note: Peak rates are used. Peak is only 01:00-04:00 and 06:00-10:00 UTC on weekdays (not Chinese public holidays); every other hour is half price. That is cautious when DeepSeek is the suggested model, but overstates current spend (and so savings) for a team already on DeepSeek.
 - Note: Only two models are sold: there is no separate mid tier.
+- Note: No cache-write price is published. The write price is stored as the base input price, so caching adds no write surcharge to the estimate.
 
 ## Together AI
 - GLM-5.3: input $1.26 / output $3.96 per 1M tokens — https://www.together.ai/pricing — checked 2026-12-16
@@ -81,6 +89,7 @@ Generated from `data/pricing.json` by `python3 poc/optimizer.py --docs`.
 - Qwen3.5 9B: input $0.17 / output $0.25 per 1M tokens — https://www.together.ai/pricing — checked 2026-12-16
 - Batch: no discount for these models — https://docs.together.ai/docs/inference/batch/overview — checked 2026-12-16
 - Note: The batch discount only covers selected audio models, so no batch savings are assumed.
+- Note: No cache-write price is published. The write price is stored as the base input price, so caching adds no write surcharge to the estimate.
 
 ## Groq
 - GPT-OSS 120B (open weight): input $0.33 / output $0.71 per 1M tokens — https://console.groq.com/docs/models — checked 2026-12-16
@@ -90,3 +99,4 @@ Generated from `data/pricing.json` by `python3 poc/optimizer.py --docs`.
 - Batch: 50% of standard price, does not stack with caching — https://console.groq.com/docs/batch — checked 2026-12-16
 - Note: Batch and cache discounts do not stack.
 - Note: Llama models are listed as contact-sales, so only self-serve priced open-weight models are included.
+- Note: Caching is a 50% discount on cached input with no additional cost, and no cache-write price is published. The write price is stored as the base input price.

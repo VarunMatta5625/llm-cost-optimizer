@@ -184,7 +184,8 @@
       },
       "notes": [
         "Implicit caching has no write surcharge today. From 2027-01-12 cache writes on Gemini 4 cost 1.25x base input.",
-        "The 4,096-token minimum is documented for Gemini 4 models; it is assumed for the Flash-Lite models."
+        "The 4,096-token minimum is documented for Gemini 4 models; it is assumed for the Flash-Lite models.",
+        "No per-token cache-write price is published today, so the write price is stored as the base input price. The caching page also lists an hourly storage fee for explicit caches, which is not modelled."
       ],
       "models": [
         {
@@ -258,7 +259,9 @@
       "notes": [
         "No generalist 'Medium' model is listed, so Mistral Small 4 is treated as mid and Ministral 3 (3B) as smallest.",
         "The pricing page lists no cached-input price for Mistral Small 4 or Ministral 3 (3B), so no caching savings are assumed for them.",
-        "Mistral 5 Nano and Mistral 5 Flash appear on the pricing page (checked 2026-12-20) but are not included: Artificial Analysis has no page for them yet, so they cannot be placed against a quality bar."
+        "Mistral 5 Flash (mid) and Mistral 5 Nano (smallest) were released on 2026-12-17 and are scored on Artificial Analysis, so they are included. Mistral Small 4 and Ministral 3 (3B) have no score there, so they are listed but never recommended.",
+        "No cache-write price is published. The write price is stored as the base input price, so caching adds no write surcharge to the estimate.",
+        "The pricing page has a Standard/Batch switch, but the batch rates could not be read from the page text, so the usual 50% batch discount is an assumption for Mistral."
       ],
       "models": [
         {
@@ -279,6 +282,30 @@
           "input": 0.15,
           "output": 0.6,
           "cache": null
+        },
+        {
+          "id": "mistral-5-0-flash",
+          "name": "Mistral 5 Flash",
+          "tier": "mid",
+          "checked": "2026-12-21",
+          "input": 0.21,
+          "output": 0.6,
+          "cache": {
+            "read": 0.025,
+            "write": 0.21
+          }
+        },
+        {
+          "id": "mistral-5-0-nano",
+          "name": "Mistral 5 Nano",
+          "tier": "small",
+          "checked": "2026-12-21",
+          "input": 0.105,
+          "output": 0.3,
+          "cache": {
+            "read": 0.0125,
+            "write": 0.105
+          }
         },
         {
           "id": "ministral-3-3b",
@@ -304,7 +331,8 @@
       },
       "notes": [
         "Peak rates are used. Peak is only 01:00-04:00 and 06:00-10:00 UTC on weekdays (not Chinese public holidays); every other hour is half price. That is cautious when DeepSeek is the suggested model, but overstates current spend (and so savings) for a team already on DeepSeek.",
-        "Only two models are sold: there is no separate mid tier."
+        "Only two models are sold: there is no separate mid tier.",
+        "No cache-write price is published. The write price is stored as the base input price, so caching adds no write surcharge to the estimate."
       ],
       "models": [
         {
@@ -340,7 +368,8 @@
       "batch": null,
       "batch_source": "https://docs.together.ai/docs/inference/batch/overview",
       "notes": [
-        "The batch discount only covers selected audio models, so no batch savings are assumed."
+        "The batch discount only covers selected audio models, so no batch savings are assumed.",
+        "No cache-write price is published. The write price is stored as the base input price, so caching adds no write surcharge to the estimate."
       ],
       "models": [
         {
@@ -388,7 +417,8 @@
       },
       "notes": [
         "Batch and cache discounts do not stack.",
-        "Llama models are listed as contact-sales, so only self-serve priced open-weight models are included."
+        "Llama models are listed as contact-sales, so only self-serve priced open-weight models are included.",
+        "Caching is a 50% discount on cached input with no additional cost, and no cache-write price is published. The write price is stored as the base input price."
       ],
       "models": [
         {

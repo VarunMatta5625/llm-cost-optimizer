@@ -43,7 +43,7 @@ export function SavingsChart({ report }: { report: Report }) {
           </div>
           {sel.committed >= 0.005 && (
             <p className="rounded-lg border-[1.5px] border-dashed border-line px-3 py-2 text-[13px] text-muted">
-              Tokenwise committed capacity, an assumption kept out of these totals: a flat 20% off would take a further <b className="font-medium text-fg">{usd(sel.committed)}</b> a month off.
+              Meterline committed capacity, an assumption kept out of these totals: a flat 20% off would take a further <b className="font-medium text-fg">{usd(sel.committed)}</b> a month off.
             </p>
           )}
         </div>

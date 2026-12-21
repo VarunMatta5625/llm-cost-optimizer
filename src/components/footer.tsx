@@ -19,7 +19,7 @@ export function Footer() {
         <Link href="/#faq" className={link}>How your data is used</Link>
         <a href={`${REPO_URL}/blob/main/PRICING_SOURCES.md`} target="_blank" rel="noopener noreferrer" className={link}>Pricing sources</a>
         <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className={link}>Source code</a>
-        <span className="sm:ml-auto">Made by Tokenwise</span>
+        <span className="sm:ml-auto">Tokenwise is a free tool from Meterline</span>
       </nav>
       <span>The name is inspired by EDWISE, an education consultancy.</span>
     </footer>

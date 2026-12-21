@@ -231,10 +231,10 @@ describe("parity with the Python prototype", () => {
     ];
     const report = analyse(lines, catalog);
     expect(report.current).toBeCloseTo(3_080, 6);
-    expect(report.optimised).toBeCloseTo(23.428, 6);
-    expect(report.levers.downgrade).toBeCloseTo(3_027, 6);
-    expect(report.levers.caching).toBeCloseTo(20.724, 6);
-    expect(report.levers.batch).toBeCloseTo(8.848, 6);
-    expect(report.committedExtra).toBeCloseTo(4.6856, 6);
+    expect(report.optimised).toBeCloseTo(22.686, 6);
+    expect(report.levers.downgrade).toBeCloseTo(3_027.8, 6);
+    expect(report.levers.caching).toBeCloseTo(21.408, 6);
+    expect(report.levers.batch).toBeCloseTo(8.106, 6);
+    expect(report.committedExtra).toBeCloseTo(4.5372, 6);
   });
 });

@@ -4,8 +4,8 @@ Every number below is an assumption I chose to make the arithmetic visible, not 
 
 ## What a converted customer is worth
 
-- A customer moves **$5,000 a month** of LLM spend onto Tokenwise's committed capacity: $60,000 a year. (Qualified reports show more than $1,000 a month of savings, which, at the 60 to 90% savings the engine finds on a mismatched setup, means a bill of roughly $1,500 to $10,000. $5,000 sits near the middle of that range, not at the top.)
-- Tokenwise keeps **10% of that spend** as its margin (the spread between committed and list price, plus a service fee): **$6,000 a year** per customer. I treat this as revenue, so ARR means this figure.
+- A customer moves **$5,000 a month** of LLM spend onto Meterline's committed capacity: $60,000 a year. (Qualified reports show more than $1,000 a month of savings, which, at the 60 to 90% savings the engine finds on a mismatched setup, means a bill of roughly $1,500 to $10,000. $5,000 sits near the middle of that range, not at the top.)
+- Meterline keeps **10% of that spend** as its margin (the spread between committed and list price, plus a service fee): **$6,000 a year** per customer. I treat this as revenue, so ARR means this figure.
 - Customers stay **2 years** on average. Lifetime value is **$12,000**.
 
 ## Funnel needed

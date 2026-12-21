@@ -26,11 +26,11 @@ https://github.com/user-attachments/assets/9f8c7f84-2d59-40a6-8cbe-b824bd7b2dac
 
 - **Describe a workload** in one English sentence per job, or in a form. Up to 20 lines.
 - **Review before anything is priced.** Every value the AI guessed is marked "inferred", and nothing is calculated until you have seen it.
-- **Price 23 models from 7 providers** (OpenAI, Anthropic, Google, Mistral, DeepSeek, Together AI, Groq) from their official pricing pages. Every price is listed with its source URL and the date it was checked in [PRICING_SOURCES.md](PRICING_SOURCES.md).
+- **Price 25 models from 7 providers** (OpenAI, Anthropic, Google, Mistral, DeepSeek, Together AI, Groq) from their official pricing pages. Every price is listed with its source URL and the date it was checked in [PRICING_SOURCES.md](PRICING_SOURCES.md).
 - **Find the cheapest setup that keeps your quality bar:** a model change, prompt caching, batch pricing, or routing part of the traffic. The changes apply in order, so nothing is counted twice.
 - **Explain it line by line:** a savings waterfall, today's model against the recommended one in plain words, a cost-against-quality chart, and a panel of sources.
 - **Share a report** as a public link with a preview image. It holds numbers only, never an email, company or line name.
-- **Offer help only where it is worth it:** a call above $1,000 a month in savings, price-drop emails otherwise, and a plain "nothing much to fix" under $50.
+- **Offer help only where it is worth it:** a call with Meterline above $1,000 a month in savings, price-drop emails otherwise, and a plain "nothing much to fix" under $50.
 
 ## How it works
 
@@ -117,6 +117,8 @@ Hosted on Vercel from `main`. Add the variables above in the project settings (u
 | [LANDING_COPY.md](LANDING_COPY.md) | Headline, call to action, FAQ |
 | [CUSTOMER_CONVERSATIONS.md](CUSTOMER_CONVERSATIONS.md) | Notes from the customer conversations |
 
-## About the name
+## About the name and Meterline
+
+Tokenwise is the free tool from Meterline, the fictional company in the assignment brief, which sells committed LLM capacity and a routing gateway. The call offered above $1,000 a month in savings is a call with Meterline.
 
 The name Tokenwise is inspired by EDWISE, an education consultancy.

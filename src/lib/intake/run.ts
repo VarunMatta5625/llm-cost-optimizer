@@ -56,7 +56,8 @@ export async function runIntake(description: string, ip: string, deps: Deps = re
       maxOutputTokens: MAX_INTAKE_OUTPUT_TOKENS,
     },
   });
-  const worst = toMicros(worstCaseUsd(new TextEncoder().encode(request).length, model.input, model.output));
+  // Rounded up, so the reservation is never below the worst case.
+  const worst = Math.ceil(worstCaseUsd(new TextEncoder().encode(request).length, model.input, model.output) * 1_000_000);
 
   // Guards fail closed: if the database is unreachable we do not call the paid API.
   try {

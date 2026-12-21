@@ -613,10 +613,10 @@ def render(report: Report, catalog: Catalog) -> str:
     biggest = max([*report.levers.values(), 1e-9])
     for name, value in report.levers.items():
         out.append(f"  {name:<10} {'#' * round(30 * value / biggest):<30} {money(value)}")
-    out += [f"  Tokenwise's assumed flat {COMMITTED_DISCOUNT:.0%} off list price would save a "
+    out += [f"  Meterline's assumed flat {COMMITTED_DISCOUNT:.0%} off list price would save a "
             f"further {money(report.committed_extra)}/month (not included above).", ""]
     if report.savings > HIGH_SAVINGS:
-        out.append(">>> You could save over $1,000 a month. Book a Tokenwise call to capture more.")
+        out.append(">>> You could save over $1,000 a month. Request a call with Meterline to capture more.")
     elif report.savings < LOW_SAVINGS:
         out.append("Your setup is already efficient; there is little to gain today.")
     out += ["", "How we calculated this:",
@@ -817,12 +817,13 @@ def write_docs(root: Path = ROOT) -> None:
         url = p["pricing_url"]
         out += ["", f"## {p['name']}"]
         for m in p["models"]:
+            when = m.get("checked", checked)  # a model added later carries its own date
             out.append(f"- {m['name']}: input ${m['input']} / output ${m['output']} per 1M "
-                       f"tokens — {url} — checked {checked}")
+                       f"tokens — {url} — checked {when}")
             if m["cache"]:
                 out.append(f"- Prompt caching: write ${m['cache']['write']} / "
                            f"read ${m['cache']['read']} per 1M tokens — {p['cache_url']} — "
-                           f"checked {checked}")
+                           f"checked {when}")
             if "long_context" in m:
                 long = m["long_context"]
                 out.append(f"- Long context ({m['name']}, over {long['above_input_tokens']:,} "

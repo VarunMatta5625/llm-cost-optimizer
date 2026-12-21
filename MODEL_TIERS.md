@@ -1,7 +1,7 @@
 # Model tiers
 
 Benchmark: Artificial Analysis Intelligence Index v5.0.2 (highest listed reasoning effort), checked 2026-12-16.
-Note: Scores are a snapshot from 2026-12-16 on v5.0.2. The site moved to v5.1 on 2026-12-18, where some scores differ by a few points (Claude Haiku 5.5 shows 34 there, 37 here). They were not re-scored, so a line near a bar could land on the other side of it.
+Note: Scores are a snapshot from 2026-12-16 on v5.0.2. The site moved to v5.1 on 2026-12-18, where some scores differ by a few points (Claude Haiku 5.5 shows 34 there, 37 here). They were not re-scored, so a line near a bar could land on the other side of it. Mistral 5 Flash (37) and Mistral 5 Nano (33) were released on 2026-12-17, after the snapshot, so they carry their v5.1 scores from 2026-12-21. Against the older scores that is conservative for them, since v5.1 reads a few points lower for the same model.
 Generated from `data/tiers.json` by `python3 poc/optimizer.py --docs`.
 
 ## chat
@@ -23,6 +23,8 @@ Why that share (an assumption): most turns are short, routine questions, and a m
 | GPT-6.1 Terra | 51 | frontier | [Artificial Analysis](https://artificialanalysis.ai/models/gpt-6-1-terra) |
 | DeepSeek V4.1 Flash | 41 | good | [Artificial Analysis](https://artificialanalysis.ai/models/deepseek-v4-1-flash) |
 | Claude Haiku 5.5 | 37 | good | [Artificial Analysis](https://artificialanalysis.ai/models/claude-haiku-5-5) |
+| Mistral 5 Flash | 37 | good | [Artificial Analysis](https://artificialanalysis.ai/models/mistral-5-0-flash) |
+| Mistral 5 Nano | 33 | cheapest | [Artificial Analysis](https://artificialanalysis.ai/models/mistral-5-0-nano) |
 | GLM-5.3 | 32 | cheapest | [Artificial Analysis](https://artificialanalysis.ai/models/glm-5-3) |
 | MiniMax M3.1 Flash | 29 | cheapest | [Artificial Analysis](https://artificialanalysis.ai/models/minimax-m3-1-flash) |
 | GPT-6 Luna | 28 | cheapest | [Artificial Analysis](https://artificialanalysis.ai/models/gpt-6-luna) |
@@ -55,6 +57,8 @@ Why that share (an assumption): fixed labels and short structured output, with f
 | GPT-6.1 Terra | 51 | frontier | [Artificial Analysis](https://artificialanalysis.ai/models/gpt-6-1-terra) |
 | DeepSeek V4.1 Flash | 41 | good | [Artificial Analysis](https://artificialanalysis.ai/models/deepseek-v4-1-flash) |
 | Claude Haiku 5.5 | 37 | good | [Artificial Analysis](https://artificialanalysis.ai/models/claude-haiku-5-5) |
+| Mistral 5 Flash | 37 | good | [Artificial Analysis](https://artificialanalysis.ai/models/mistral-5-0-flash) |
+| Mistral 5 Nano | 33 | good | [Artificial Analysis](https://artificialanalysis.ai/models/mistral-5-0-nano) |
 | GLM-5.3 | 32 | good | [Artificial Analysis](https://artificialanalysis.ai/models/glm-5-3) |
 | MiniMax M3.1 Flash | 29 | good | [Artificial Analysis](https://artificialanalysis.ai/models/minimax-m3-1-flash) |
 | GPT-6 Luna | 28 | good | [Artificial Analysis](https://artificialanalysis.ai/models/gpt-6-luna) |
@@ -87,6 +91,8 @@ Why that share (an assumption): length and stakes vary widely, so half is assume
 | GPT-6.1 Terra | 51 | frontier | [Artificial Analysis](https://artificialanalysis.ai/models/gpt-6-1-terra) |
 | DeepSeek V4.1 Flash | 41 | good | [Artificial Analysis](https://artificialanalysis.ai/models/deepseek-v4-1-flash) |
 | Claude Haiku 5.5 | 37 | good | [Artificial Analysis](https://artificialanalysis.ai/models/claude-haiku-5-5) |
+| Mistral 5 Flash | 37 | good | [Artificial Analysis](https://artificialanalysis.ai/models/mistral-5-0-flash) |
+| Mistral 5 Nano | 33 | good | [Artificial Analysis](https://artificialanalysis.ai/models/mistral-5-0-nano) |
 | GLM-5.3 | 32 | good | [Artificial Analysis](https://artificialanalysis.ai/models/glm-5-3) |
 | MiniMax M3.1 Flash | 29 | good | [Artificial Analysis](https://artificialanalysis.ai/models/minimax-m3-1-flash) |
 | GPT-6 Luna | 28 | good | [Artificial Analysis](https://artificialanalysis.ai/models/gpt-6-luna) |
@@ -119,6 +125,8 @@ Why that share (an assumption): mistakes are costly and context is long, so only
 | GPT-6.1 Terra | 51 | good | [Artificial Analysis](https://artificialanalysis.ai/models/gpt-6-1-terra) |
 | DeepSeek V4.1 Flash | 41 | good | [Artificial Analysis](https://artificialanalysis.ai/models/deepseek-v4-1-flash) |
 | Claude Haiku 5.5 | 37 | cheapest | [Artificial Analysis](https://artificialanalysis.ai/models/claude-haiku-5-5) |
+| Mistral 5 Flash | 37 | cheapest | [Artificial Analysis](https://artificialanalysis.ai/models/mistral-5-0-flash) |
+| Mistral 5 Nano | 33 | cheapest | [Artificial Analysis](https://artificialanalysis.ai/models/mistral-5-0-nano) |
 | GLM-5.3 | 32 | cheapest | [Artificial Analysis](https://artificialanalysis.ai/models/glm-5-3) |
 | MiniMax M3.1 Flash | 29 | cheapest | [Artificial Analysis](https://artificialanalysis.ai/models/minimax-m3-1-flash) |
 | GPT-6 Luna | 28 | cheapest | [Artificial Analysis](https://artificialanalysis.ai/models/gpt-6-luna) |
@@ -151,6 +159,8 @@ Why that share (an assumption): a lookup answered by one retrieved passage is ea
 | GPT-6.1 Terra | 51 | frontier | [Artificial Analysis](https://artificialanalysis.ai/models/gpt-6-1-terra) |
 | DeepSeek V4.1 Flash | 41 | good | [Artificial Analysis](https://artificialanalysis.ai/models/deepseek-v4-1-flash) |
 | Claude Haiku 5.5 | 37 | good | [Artificial Analysis](https://artificialanalysis.ai/models/claude-haiku-5-5) |
+| Mistral 5 Flash | 37 | good | [Artificial Analysis](https://artificialanalysis.ai/models/mistral-5-0-flash) |
+| Mistral 5 Nano | 33 | good | [Artificial Analysis](https://artificialanalysis.ai/models/mistral-5-0-nano) |
 | GLM-5.3 | 32 | good | [Artificial Analysis](https://artificialanalysis.ai/models/glm-5-3) |
 | MiniMax M3.1 Flash | 29 | cheapest | [Artificial Analysis](https://artificialanalysis.ai/models/minimax-m3-1-flash) |
 | GPT-6 Luna | 28 | cheapest | [Artificial Analysis](https://artificialanalysis.ai/models/gpt-6-luna) |
@@ -183,6 +193,8 @@ Why that share (an assumption): a wrong step carries into every later step, so f
 | GPT-6.1 Terra | 51 | good | [Artificial Analysis](https://artificialanalysis.ai/models/gpt-6-1-terra) |
 | DeepSeek V4.1 Flash | 41 | cheapest | [Artificial Analysis](https://artificialanalysis.ai/models/deepseek-v4-1-flash) |
 | Claude Haiku 5.5 | 37 | cheapest | [Artificial Analysis](https://artificialanalysis.ai/models/claude-haiku-5-5) |
+| Mistral 5 Flash | 37 | cheapest | [Artificial Analysis](https://artificialanalysis.ai/models/mistral-5-0-flash) |
+| Mistral 5 Nano | 33 | none | [Artificial Analysis](https://artificialanalysis.ai/models/mistral-5-0-nano) |
 | GLM-5.3 | 32 | none | [Artificial Analysis](https://artificialanalysis.ai/models/glm-5-3) |
 | MiniMax M3.1 Flash | 29 | none | [Artificial Analysis](https://artificialanalysis.ai/models/minimax-m3-1-flash) |
 | GPT-6 Luna | 28 | none | [Artificial Analysis](https://artificialanalysis.ai/models/gpt-6-luna) |

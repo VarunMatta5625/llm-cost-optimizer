@@ -122,9 +122,9 @@ export function ResultsClient() {
           <a href="#h-cta" className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-2xl border border-pri bg-panel px-4 py-3 text-sm no-underline sm:px-5">
             <span>
               <b className="font-semibold">A saving this size is worth checking against a real invoice.</b>{" "}
-              <span className="text-muted">Tokenwise can help you put it in place.</span>
+              <span className="text-muted">Meterline can help you put it in place.</span>
             </span>
-            <span className="font-medium underline">Talk to Tokenwise ↓</span>
+            <span className="font-medium underline">Talk to Meterline ↓</span>
           </a>
         )}
       </section>

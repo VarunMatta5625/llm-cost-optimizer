@@ -82,3 +82,6 @@ _Assumptions (2026-12-20):_
 _Assumptions (2026-12-21):_
 - The demo's description-to-review step replays an earlier real run, and the share click is mocked to open an existing report; the README says so.
 - BUILD_LOG and CUSTOMER_CONVERSATIONS keep the name Meterline where it was true when written.
+- Tokenwise is the free tool; Meterline, the company in the brief, is the one that sells committed capacity and takes the call. The site, README and business documents now say so.
+- Mistral 5 Flash and Mistral 5 Nano (released 17 Dec) were added on 21 Dec with their v5.1 benchmark scores, which read a few points below the older v5.0.2 scores, so they are slightly undercounted against the other models. Their prices were read from the official page on 21 Dec by a fetch tool, not by hand.
+- A spot-check of the other prices against the official pages on 21 Dec (by a fetch tool, not by hand) matched on input, output and cache-read price. No provider except Mistral publishes a cache-write price, so the stored write price equals the input price, and PRICING_SOURCES.md now says so. A 50% batch discount is confirmed for OpenAI, Anthropic, Google and Groq, and assumed for Mistral.

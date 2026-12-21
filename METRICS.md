@@ -7,7 +7,7 @@ This is a tool a person uses a few times a year, when a bill hurts or prices mov
 **Qualified reports per week:** completed reports that show more than $1,000 a month in savings.
 
 Why this one:
-- It is the only report that can turn into revenue, because that is the band where Tokenwise offers a call.
+- It is the only report that can turn into revenue, because that is the band where Meterline offers a call.
 - It multiplies the things I control: traffic, whether people finish, and whether the workload is big enough to matter. A cheap tool that mostly gets tiny workloads would look healthy on total reports and still make no money.
 - It is hard to game with volume. A report with no real saving does not count.
 

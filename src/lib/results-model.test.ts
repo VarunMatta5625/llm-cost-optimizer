@@ -59,7 +59,7 @@ describe("savings chart", () => {
     const text = textSummary(selection(sample, null));
     expect(text).not.toMatch(/routing/i);
     expect(text).not.toContain("$0 ");
-    const already = analyse([line({ model: "claude-haiku-5-5", quality: "cheapest", repeatShare: 0, delayShare: 0 })], catalog);
+    const already = analyse([line({ model: "mistral-5-0-nano", quality: "cheapest", repeatShare: 0, delayShare: 0 })], catalog);
     expect(spendRows(selection(already, null)).map((r) => r.label)).toEqual(["Today"]);
   });
 

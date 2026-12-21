@@ -1,7 +1,25 @@
 @import "tailwindcss";
 
-/* Colour tokens from the design. Dark is the default; light follows the OS setting. */
+/* Colour tokens from the design. Light is the default; the header toggle sets data-theme="dark" and remembers it. */
 :root {
+  --bg: #f3f2ee;
+  --panel: #fbfbf9;
+  --panel-2: #eeede9;
+  --line: #e0dfda;
+  --fg: #2a2a2e;
+  --muted: #5c5c63;
+  --faint: #6a6a71;
+  --pri: #2f2f33;
+  --pri-fg: #f7f7f5;
+  --good: #3d7f56;
+  --bad: #a34848;
+  --warn: #8a5a1c;
+  --bad-bg: rgba(163, 72, 72, 0.08);
+  --total: #a9a8a2;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
   --bg: #121214;
   --panel: #19191b;
   --panel-2: #212124;
@@ -17,26 +35,6 @@
   --bad-bg: rgba(217, 130, 130, 0.1);
   --total: #5e5e66;
   color-scheme: dark;
-}
-
-@media (prefers-color-scheme: light) {
-  :root {
-    --bg: #f3f2ee;
-    --panel: #fbfbf9;
-    --panel-2: #eeede9;
-    --line: #e0dfda;
-    --fg: #2a2a2e;
-    --muted: #5c5c63;
-    --faint: #6a6a71;
-    --pri: #2f2f33;
-    --pri-fg: #f7f7f5;
-    --good: #3d7f56;
-    --bad: #a34848;
-    --warn: #8a5a1c;
-    --bad-bg: rgba(163, 72, 72, 0.08);
-    --total: #a9a8a2;
-    color-scheme: light;
-  }
 }
 
 @theme inline {

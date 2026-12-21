@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ThemeToggle } from "./theme-toggle";
 
 const STEPS = ["Describe", "Review", "Results"] as const;
 
@@ -20,6 +21,7 @@ export function Header({ step, label }: { step?: 1 | 2 | 3; label?: string }) {
           <span className="truncate text-[15px] font-semibold">LLM Cost Optimizer</span>
         </Link>
         <span className="ml-auto whitespace-nowrap text-xs text-muted">{step ? `Step ${step} of 3` : label}</span>
+        <ThemeToggle />
         <details className="group">
           <summary aria-label="Menu" className="flex size-11 items-center justify-center rounded-lg">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
@@ -52,6 +54,7 @@ export function Header({ step, label }: { step?: 1 | 2 | 3; label?: string }) {
         <div className="flex items-center gap-4 text-[13px] text-muted">
           <span>Free · no sign-up</span>
           <Link href="/#faq" className="hover:text-fg">FAQ</Link>
+          <ThemeToggle className="-mr-2" />
         </div>
       </div>
     </header>

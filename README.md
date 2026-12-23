@@ -13,7 +13,7 @@ English description, and the tool works with it switched off.
 
 https://github.com/user-attachments/assets/9f8c7f84-2d59-40a6-8cbe-b824bd7b2dac
 
-85 seconds, from describing a workload to a shared report. The narration is a synthetic voice (Kokoro), not a human recording, and the video was made with Remotion with sound effects and music generated in code. The footage is the real site; the description-to-review step replays an earlier real run, and the share click is mocked to open an existing report.
+Source and rebuild steps are in [video/](video/README.md). 85 seconds, from describing a workload to a shared report. The narration is a synthetic voice (Kokoro), not a human recording, and the video was made with Remotion with sound effects and music generated in code. The footage is the real site; the description-to-review step replays an earlier real run, and the share click is mocked to open an existing report.
 
 ## Screenshots
 

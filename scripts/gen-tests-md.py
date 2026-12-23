@@ -2,13 +2,14 @@
 Usage: python3 scripts/gen-tests-md.py   (reads DATABASE_URL from .env only to list the database tests)"""
 import collections
 import json
+import os
 import re
 import subprocess
 
 out = subprocess.run(["node", "--env-file=.env", "node_modules/vitest/vitest.mjs", "list", "--json"], capture_output=True, text=True).stdout
 tests: dict[str, list[str]] = collections.OrderedDict()
 for t in json.loads(out):
-    tests.setdefault(t["file"].split("Assignment /")[-1], []).append(t["name"])
+    tests.setdefault(os.path.relpath(os.path.realpath(t["file"]), os.path.realpath(".")), []).append(t["name"])
 
 DESC = {
     "src/lib/engine/engine.test.ts": ("Cost engine", "Pricing, caching, batch, routing, quality bars, committed capacity, and that levers are never double-counted. Includes the brief's \"levers must not double-count\" proof."),
